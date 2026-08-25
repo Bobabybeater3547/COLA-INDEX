@@ -1,6 +1,6 @@
 # COLA / INDEX
 
-A private, device-local cola diary with a multi-entry gallery calendar, editable calorie estimates, seasonal statistics, real product lookup, restaurant fountain profiles, and a downloadable annual Pour Report poster.
+A private, device-local cola diary with an illustrated multi-entry calendar, a fast guided logging flow, editable calorie estimates, restaurant fountain profiles, seasonal statistics, and a downloadable annual Pour Report poster.
 
 ## Publish with GitHub Pages
 
@@ -10,14 +10,22 @@ A private, device-local cola diary with a multi-entry gallery calendar, editable
 4. Under **Build and deployment**, choose **Deploy from a branch**.
 5. Select the `main` branch and `/ (root)`, then save.
 
-No installation or build step is needed. An internet connection is only required when searching the live product shelf or loading official/community product packshots; the built-in catalogue and all saved entries continue to work offline.
+No installation, account, database, or build step is needed. The complete app works offline after its first visit.
+
+## The pour path
+
+Logging is selection-only: choose a brand, expression, format, size, and ice level. Each tap gently brings the next decision into view. Product search, barcodes, notes, photos, places, and bookmarks are intentionally absent.
+
+The package illustrations are original CSS artwork made for COLA / INDEX. They borrow color and product cues from the real shelf without embedding manufacturer photos, which keeps every can, bottle, mini, and fountain cup inside one Nordic visual system.
+
+## Product and calorie data
+
+The curated catalogue distinguishes Zero Sugar from Diet/Light because manufacturers describe them as different recipes and taste profiles. It also includes functional and fiber colas such as Coca-Cola Plus, Pepsi Special Zero, Pepsi Prebiotic Cola, and Kirin Mets Cola.
+
+Calories are useful estimates, not medical or package-label data. Values remain editable while logging because formulas, serving sizes, and fountain fills vary by market. Ice adjusts the estimated liquid in a fountain pour.
 
 ## Your data
 
-Entries are stored only in the browser on the device where you log them. Use **Yearbook → Export backup** to keep a portable JSON copy. The CSV export is convenient for spreadsheets. Clearing browser site data also clears the archive unless you exported a backup first.
+Entries are stored only in the browser on the device where you log them. Use **Yearbook → Export backup** for a portable JSON copy or **Export CSV** for a spreadsheet. Clearing browser site data also clears the archive unless you exported a backup first.
 
-The online product shelf uses Open Food Facts community data and packshots. Built-in Coca-Cola selections prefer packshots hosted on official Coca-Cola product pages. Built-in calorie values identify regional recipes where the formula is known to differ. Values remain editable while logging, and fountain-cup estimates account for the selected ice level.
-
-Fountain sizes vary by chain and country, so the app never pretends there is one universal small or large. Choose a published Burger King USA, McDonald’s UAE, or KFC Canada reference, or enter the fill yourself for Japan and other markets. Always use the package label, menu, or receipt as the final source for the exact product you drank.
-
-See `DATA-SOURCES.md` for the API, nutrition, image, rate-limit, and attribution references used by the app.
+See `DATA-SOURCES.md` for the official product, nutrition, recipe, fiber, and fountain-size references used to curate the app.

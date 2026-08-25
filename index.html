@@ -83,7 +83,7 @@
           <header class="yearbook-header">
             <div><p class="eyebrow">The pour report</p><h1 id="yearbook-title">Your year,<br />carbonated.</h1></div>
             <div class="yearbook-controls">
-              <label><span>Edition</span><select id="stats-year" aria-label="Statistics year"></select></label>
+              <div class="year-control"><span>Edition</span><div><button id="stats-year-down" type="button" aria-label="Previous statistics year">←</button><b id="stats-year-value">2026</b><button id="stats-year-up" type="button" aria-label="Next statistics year">→</button></div></div>
               <button class="poster-button" id="download-poster" type="button">↓ Save poster</button>
             </div>
           </header>
@@ -167,126 +167,69 @@
 
     <div class="modal-backdrop" id="entry-modal" hidden>
       <section class="entry-sheet" role="dialog" aria-modal="true" aria-labelledby="entry-title">
-        <button class="sheet-close" id="close-entry" type="button" aria-label="Close">×</button>
-        <div class="sheet-scroll">
-          <p class="eyebrow">New pour</p>
-          <h2 id="entry-title">What did you crack open?</h2>
-          <form id="entry-form">
-            <div class="form-row two-columns">
+        <header class="sheet-header">
+          <div><p class="eyebrow">New pour</p><h2 id="entry-title">A few taps. Done.</h2></div>
+          <button class="sheet-close" id="close-entry" type="button" aria-label="Close">×</button>
+          <div class="flow-progress" id="flow-progress" aria-label="Logging progress"><i class="is-active"></i><i></i><i></i><i></i><i></i></div>
+        </header>
+        <form id="entry-form" class="entry-flow">
+          <div class="sheet-scroll" id="entry-scroll">
+            <section class="quick-when" aria-label="Date, time, and quantity">
               <label class="field-label">Date<input id="entry-date" name="date" type="date" required /></label>
               <label class="field-label">Time<input id="entry-time" name="time" type="time" required /></label>
-            </div>
+              <label class="field-label">Pours<span class="quantity-control"><button id="quantity-down" type="button" aria-label="Decrease quantity">−</button><input id="entry-quantity" name="quantity" type="number" min="1" max="12" value="1" readonly /><button id="quantity-up" type="button" aria-label="Increase quantity">+</button></span></label>
+            </section>
 
-            <fieldset class="product-search-fieldset">
-              <legend><span>01</span> Search the real shelf</legend>
-              <div class="online-search-copy">
-                <p>Find a real can or bottle with its recorded packshot, quantity, barcode, and nutrition.</p>
-                <span>Search only when you press the button · results are cached on this device</span>
-              </div>
-              <div class="online-search-filters">
-                <label class="field-label">Brand
-                  <select id="online-brand">
-                    <option value="">All popular colas</option>
-                    <option value="coca-cola">Coca-Cola</option>
-                    <option value="pepsi">Pepsi</option>
-                    <option value="dr-pepper">Dr Pepper</option>
-                    <option value="rc-cola">RC Cola</option>
-                    <option value="fritz-kola">Fritz-Kola</option>
-                    <option value="afri-cola">Afri-Cola</option>
-                    <option value="fentimans">Fentimans</option>
-                    <option value="boylan">Boylan</option>
-                    <option value="jarritos">Jarritos</option>
-                    <option value="custom">Other brand…</option>
-                  </select>
-                </label>
-                <label class="field-label">Market
-                  <select id="online-region">
-                    <option value="">Worldwide</option>
-                    <option value="japan">Japan</option>
-                    <option value="united-states">United States</option>
-                    <option value="united-kingdom">United Kingdom</option>
-                    <option value="france">France</option>
-                    <option value="germany">Germany</option>
-                    <option value="mexico">Mexico</option>
-                  </select>
-                </label>
-                <label class="field-label online-custom-brand" id="online-custom-brand-field" hidden>Other brand
-                  <input id="online-custom-brand" type="text" maxlength="50" placeholder="e.g. Bundaberg, Whole Earth, Big K" />
-                </label>
-              </div>
-              <div class="product-search-bar">
-                <input id="online-query" type="search" autocomplete="off" placeholder="Flavor, size, or barcode" aria-label="Product name, flavor, size, or barcode" />
-                <button id="search-products" type="button">Search products</button>
-              </div>
-              <div class="search-status" id="product-search-status" aria-live="polite"></div>
-              <div class="product-results" id="product-results"></div>
-              <article class="selected-product" id="selected-online-product" hidden>
-                <img id="selected-product-image" alt="" />
-                <div><span>Selected from the world shelf</span><strong id="selected-product-name"></strong><small id="selected-product-facts"></small></div>
-                <button id="clear-online-product" type="button">×</button>
-              </article>
-              <p class="data-credit">Product data and community packshots via <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>. Recipes vary by market; the package label remains the final word.</p>
-            </fieldset>
+            <section class="flow-section" id="brand-step">
+              <div class="flow-heading"><span>01</span><div><h3>Which family?</h3><p>Tap a label. The next choice comes to you.</p></div></div>
+              <div class="brand-options" id="brand-options"></div>
+            </section>
 
-            <details class="manual-catalogue">
-              <summary>Or choose from the regional built-in collection <span>Works offline</span></summary>
-              <div class="manual-catalogue-body">
-                <div class="form-row two-columns">
-                  <label class="field-label">Brand<select id="entry-brand" name="brand"></select></label>
-                  <label class="field-label">Variety<select id="entry-variety" name="variety"></select></label>
-                </div>
-                <label class="field-label custom-field" id="custom-name-field" hidden>Custom label<input id="entry-custom-name" name="customName" type="text" maxlength="50" placeholder="e.g. Hokkaido Craft Cola" /></label>
-                <p class="official-art-credit">Official manufacturer packshots appear when available; Open Food Facts covers the wider world shelf.</p>
-              </div>
-            </details>
+            <section class="flow-section" id="variant-step">
+              <div class="flow-heading"><span>02</span><div><h3>Which expression?</h3><p>Diet/Light and Zero stay separate: the recipes and taste are different.</p></div></div>
+              <div class="variant-options" id="variant-options"></div>
+              <label class="field-label custom-field" id="custom-name-field" hidden>Write the label<input id="entry-custom-name" name="customName" type="text" maxlength="50" placeholder="e.g. Hokkaido Craft Cola" /></label>
+            </section>
 
-            <fieldset>
-              <legend><span>02</span> Choose the format</legend>
+            <section class="flow-section" id="format-step">
+              <div class="flow-heading"><span>03</span><div><h3>How was it served?</h3><p>Every format is drawn in the same Nordic visual language.</p></div></div>
               <div class="container-options" id="container-options"></div>
               <div class="fountain-profile-panel" id="fountain-profile-panel" hidden>
-                <label class="field-label">Restaurant / market
-                  <select id="fountain-profile">
-                    <option value="burger-king-us">Burger King · USA</option>
-                    <option value="mcdonalds-uae">McDonald’s · UAE</option>
-                    <option value="kfc-canada">KFC · Canada</option>
-                    <option value="japan-manual">Japan · enter the fill</option>
-                    <option value="custom">Other restaurant / market</option>
-                  </select>
-                </label>
+                <p class="field-hint">Restaurant size reference</p>
+                <div class="fountain-profile-options" id="fountain-profile-options"></div>
                 <p id="fountain-profile-note"></p>
-                <a id="fountain-profile-source" href="#" target="_blank" rel="noreferrer">Open official size source ↗</a>
+                <a id="fountain-profile-source" href="#" target="_blank" rel="noreferrer">View official size source ↗</a>
               </div>
-              <p class="field-hint">Size</p>
-              <div class="size-options" id="size-options"></div>
-              <label class="field-label custom-size" id="custom-size-field" hidden><span id="custom-size-label">Custom size (ml)</span><input id="entry-custom-size" name="customSize" type="number" inputmode="numeric" min="1" max="5000" value="350" /></label>
-            </fieldset>
-            <fieldset>
-              <legend><span>03</span> Ice?</legend>
-              <div class="segmented-control" id="ice-options">
-                <button class="is-active" data-ice="none" type="button">No ice</button>
-                <button data-ice="light" type="button">Light</button>
-                <button data-ice="regular" type="button">Regular</button>
-                <button data-ice="extra" type="button">Extra</button>
+              <div id="size-step">
+                <p class="field-hint">Choose the size</p>
+                <div class="size-options" id="size-options"></div>
+                <label class="field-label custom-size" id="custom-size-field" hidden><span id="custom-size-label">Custom size (ml)</span><input id="entry-custom-size" name="customSize" type="number" inputmode="numeric" min="1" max="5000" value="350" /></label>
               </div>
-            </fieldset>
-            <fieldset class="final-fieldset">
-              <legend><span>04</span> Final check</legend>
-              <div class="pour-preview">
-                <div class="preview-media">
-                  <img id="preview-product-image" alt="Selected cola package" hidden />
-                  <div class="preview-vessel can" id="preview-vessel"><span>COLA</span></div>
-                </div>
-                <div class="preview-copy"><p id="preview-name">Coca-Cola · Original Taste</p><strong id="preview-format">330 ml can</strong><small id="preview-ice">No ice</small><span class="nutrition-source" id="preview-source">Built-in estimate · match the package online for exact data</span></div>
+            </section>
+
+            <section class="flow-section" id="ice-step">
+              <div class="flow-heading"><span>04</span><div><h3>Ice?</h3><p>We adjust the estimated liquid in a fountain pour.</p></div></div>
+              <div class="ice-options" id="ice-options">
+                <button class="is-active" data-ice="none" type="button"><i>○</i><b>No ice</b><small>Full pour</small></button>
+                <button data-ice="light" type="button"><i>◌</i><b>Light</b><small>92% pour</small></button>
+                <button data-ice="regular" type="button"><i>◫</i><b>Regular</b><small>82% pour</small></button>
+                <button data-ice="extra" type="button"><i>▦</i><b>Extra</b><small>70% pour</small></button>
               </div>
-              <div class="form-row two-columns compact-row">
-                <label class="field-label">Estimated calories<input id="entry-calories" name="calories" type="number" min="0" max="3000" value="139" /></label>
-                <label class="field-label">Quantity<span class="quantity-control"><button id="quantity-down" type="button" aria-label="Decrease quantity">−</button><input id="entry-quantity" name="quantity" type="number" min="1" max="12" value="1" readonly /><button id="quantity-up" type="button" aria-label="Increase quantity">+</button></span></label>
-              </div>
-              <p class="calorie-note">The exact database value is used when available. Totals remain editable because regional recipes, serving sizes, and fountain fills vary.</p>
-            </fieldset>
-            <button class="submit-entry" type="submit"><span>+</span><b id="submit-label">Add to the calendar</b></button>
-          </form>
-        </div>
+            </section>
+
+            <section class="flow-section review-step" id="review-step">
+              <div class="flow-heading"><span>05</span><div><h3>Ready to pour.</h3><p>The estimate remains editable for regional recipes and real-world fills.</p></div></div>
+              <label class="calorie-edit"><span>Estimated energy</span><span><input id="entry-calories" name="calories" type="number" min="0" max="3000" value="139" /> kcal</span></label>
+              <p class="calorie-note" id="preview-source">Curated catalogue estimate. The package label remains the final word.</p>
+            </section>
+          </div>
+
+          <footer class="log-dock">
+            <div class="dock-art" id="dock-art" aria-hidden="true"></div>
+            <div class="dock-copy"><p id="preview-name">Coca-Cola · Original Taste</p><strong id="preview-format">330 ml can</strong><small id="preview-ice">No ice</small></div>
+            <button class="submit-entry" type="submit"><span>+</span><b id="submit-label">Log this pour</b></button>
+          </footer>
+        </form>
       </section>
     </div>
 

@@ -2,25 +2,60 @@ const STORAGE_KEY = "cola-index-v1";
 
 const CATALOG = [
   { name: "Coca-Cola", color: "#ee3a31", ink: "#ffffff", varieties: [
-    ["Original Taste · Japan", 45], ["Original Taste · Europe", 42], ["Original Taste · US", 39.5],
-    ["Mexico cane sugar", 42.3], ["Zero Sugar", 0], ["Diet Coke / Light", 0],
-    ["Cherry · US", 42.3], ["Vanilla · US", 42.3], ["Caffeine Free · US", 39.5], ["Life · Europe", 26.8],
+    ["Original Taste · Japan", 45, { kind: "classic", tag: "Classic", note: "Japan recipe" }],
+    ["Original Taste · Europe", 42, { kind: "classic", tag: "Classic", note: "European recipe" }],
+    ["Original Taste · US", 39.5, { kind: "classic", tag: "Classic", note: "US recipe" }],
+    ["Mexico cane sugar", 42.3, { kind: "cane", tag: "Cane sugar", note: "Glass-bottle favorite" }],
+    ["Caffeine Free", 39.4, { kind: "night-red", tag: "No caffeine", note: "Classic recipe · US" }],
+    ["Zero Sugar", 0, { kind: "zero", tag: "Zero", note: "Original-inspired taste" }],
+    ["Diet Coke / Coca-Cola Light", 0, { kind: "diet", tag: "Diet / Light", note: "A distinct lighter recipe" }],
+    ["Caffeine Free Diet Coke", 0, { kind: "night", tag: "Diet · no caffeine", note: "Distinct diet recipe" }],
+    ["Zero Sugar Caffeine Free", 0, { kind: "night", tag: "No caffeine", note: "Zero sugar · evening friendly" }],
+    ["Cherry", 42.3, { kind: "cherry", tag: "Flavored", note: "Cherry cola" }],
+    ["Cherry Zero Sugar", 0, { kind: "cherry-zero", tag: "Zero flavor", note: "Cherry · no sugar" }],
+    ["Vanilla", 42.3, { kind: "vanilla", tag: "Flavored", note: "Vanilla cola" }],
+    ["Vanilla Zero Sugar", 0, { kind: "vanilla-zero", tag: "Zero flavor", note: "Vanilla · no sugar" }],
+    ["Cherry Float", 42.3, { kind: "float", tag: "Cherry + vanilla", note: "US soda-fountain flavor" }],
+    ["Cherry Float Zero Sugar", 0, { kind: "float-zero", tag: "Zero float", note: "Cherry + vanilla · no sugar" }],
+    ["Coca-Cola Plus · Fiber", 0, { kind: "fiber", tag: "5.2 g fiber", note: "Japan · 470 ml bottle" }],
+    ["Life · Europe", 26.8, { kind: "life", tag: "Reduced sugar", note: "Archive recipe" }],
   ] },
   { name: "Pepsi", color: "#147bb1", ink: "#ffffff", varieties: [
-    ["Regular · US", 42.3], ["Zero Sugar / Max", 0], ["Diet Pepsi", 0], ["Wild Cherry · US", 45.1],
-    ["Lime", 43], ["Nitro", 42],
+    ["Original · US", 42.3, { kind: "classic-blue", tag: "Classic", note: "US recipe" }],
+    ["Pepsi Nama · Japan", 46, { kind: "classic-blue", tag: "Japan", note: "Fresh-spice recipe" }],
+    ["Zero Sugar / Max", 0, { kind: "zero-blue", tag: "Zero", note: "Richer zero-sugar taste" }],
+    ["Diet Pepsi", 0, { kind: "diet-blue", tag: "Diet", note: "Light, crisp recipe" }],
+    ["Caffeine Free", 42.3, { kind: "night-blue", tag: "No caffeine", note: "Classic Pepsi · caffeine free" }],
+    ["Diet Pepsi Caffeine Free", 0, { kind: "night", tag: "No caffeine", note: "Diet · caffeine free" }],
+    ["Wild Cherry", 45.1, { kind: "cherry-blue", tag: "Flavored", note: "Wild cherry" }],
+    ["Wild Cherry Zero Sugar", 0, { kind: "cherry-zero", tag: "Zero flavor", note: "Wild cherry · no sugar" }],
+    ["Diet Wild Cherry", 0, { kind: "diet-cherry", tag: "Diet flavor", note: "Wild cherry · diet recipe" }],
+    ["Wild Cherry & Cream", 42.3, { kind: "cream-cherry", tag: "Cherry + cream", note: "US creamy cherry" }],
+    ["Wild Cherry & Cream Zero Sugar", 0, { kind: "cream-cherry-zero", tag: "Zero cream", note: "Cherry + cream · no sugar" }],
+    ["Made With Real Sugar", 42.3, { kind: "cane-blue", tag: "Real sugar", note: "Cane and beet sugar" }],
+    ["Nitro", 42, { kind: "nitro", tag: "Nitro", note: "Creamy draft texture" }],
+    ["Pepsi Special Zero · Fiber", 0, { kind: "fiber-blue", tag: "5.4 g fiber", note: "Japan · 490 ml tokuho" }],
+    ["Prebiotic Cola", 14.1, { kind: "prebiotic", tag: "3 g fiber", note: "US · 12 oz · check label" }],
+    ["Prebiotic Cherry Vanilla", 8.5, { kind: "prebiotic-cherry", tag: "3 g fiber", note: "US · cherry vanilla" }],
   ] },
   { name: "Dr Pepper", color: "#74151a", ink: "#ffffff", varieties: [
-    ["Original · US", 42.3], ["Zero Sugar", 0], ["Diet", 0], ["Cherry", 42], ["Cream Soda", 42],
+    ["Original · US", 42.3, { kind: "pepper", tag: "Original", note: "23-flavor recipe" }],
+    ["Zero Sugar", 0, { kind: "pepper-zero", tag: "Zero", note: "No sugar" }],
+    ["Diet", 0, { kind: "diet", tag: "Diet", note: "Distinct diet recipe" }],
+    ["Cherry", 42, { kind: "cherry", tag: "Flavored", note: "Cherry" }],
+    ["Cherry Zero Sugar", 0, { kind: "cherry-zero", tag: "Zero flavor", note: "Cherry · no sugar" }],
+    ["Cream Soda", 42, { kind: "cream", tag: "Flavored", note: "Cream soda" }],
+    ["Strawberries & Cream", 42, { kind: "strawberry", tag: "Flavored", note: "Strawberry cream" }],
   ] },
-  { name: "RC Cola", color: "#2c57a6", ink: "#ffffff", varieties: [["Original", 44], ["Diet", 0]] },
-  { name: "Fritz-Kola", color: "#17191a", ink: "#ffffff", varieties: [["Original", 43], ["Superzero", 0], ["Sugar Free", 0]] },
-  { name: "Afri-Cola", color: "#272a2c", ink: "#ffffff", varieties: [["Original", 43], ["Sugar Free", 0]] },
-  { name: "Fentimans", color: "#7c8f47", ink: "#ffffff", varieties: [["Curiosity Cola", 39], ["Cherry Cola", 39]] },
-  { name: "Boylan", color: "#825234", ink: "#ffffff", varieties: [["Cane Cola", 45], ["Diet Cane Cola", 0]] },
-  { name: "Jarritos", color: "#77a946", ink: "#10151f", varieties: [["Mexican Cola", 42]] },
-  { name: "Store / local brand", color: "#d5ee75", ink: "#10151f", varieties: [["Classic", 42], ["Zero", 0], ["Custom", 42]] },
-  { name: "Other / custom", color: "#b9d5e5", ink: "#10151f", varieties: [["Custom classic", 42], ["Custom zero", 0]] },
+  { name: "Kirin Mets", color: "#efcf55", ink: "#10151f", varieties: [["Mets Cola · Fiber", 0, { kind: "fiber-gold", tag: "5.4 g fiber", note: "Japan · 480 ml tokuho" }]] },
+  { name: "RC Cola", color: "#2c57a6", ink: "#ffffff", varieties: [["Original", 44, { kind: "classic-blue", tag: "Classic" }], ["Diet", 0, { kind: "diet-blue", tag: "Diet" }]] },
+  { name: "Fritz-Kola", color: "#17191a", ink: "#ffffff", varieties: [["Original", 43, { kind: "craft", tag: "Craft" }], ["Superzero", 0, { kind: "zero", tag: "Zero" }]] },
+  { name: "Afri-Cola", color: "#272a2c", ink: "#ffffff", varieties: [["Original", 43, { kind: "craft", tag: "Craft" }], ["Sugar Free", 0, { kind: "zero", tag: "Zero" }]] },
+  { name: "Fentimans", color: "#7c8f47", ink: "#ffffff", varieties: [["Curiosity Cola", 39, { kind: "botanical", tag: "Botanical" }], ["Cherry Cola", 39, { kind: "cherry", tag: "Botanical" }]] },
+  { name: "Boylan", color: "#825234", ink: "#ffffff", varieties: [["Cane Cola", 45, { kind: "cane", tag: "Cane sugar" }], ["Diet Cane Cola", 0, { kind: "diet", tag: "Diet" }]] },
+  { name: "Jarritos", color: "#77a946", ink: "#10151f", varieties: [["Mexican Cola", 42, { kind: "lime", tag: "Mexican cola" }]] },
+  { name: "Store / local brand", color: "#d5ee75", ink: "#10151f", varieties: [["Classic", 42, { kind: "local", tag: "Classic" }], ["Zero", 0, { kind: "local-zero", tag: "Zero" }]] },
+  { name: "Other / custom", color: "#b9d5e5", ink: "#10151f", varieties: [["Custom classic", 42, { kind: "custom", tag: "Custom" }], ["Custom zero", 0, { kind: "custom-zero", tag: "Custom zero" }], ["Custom fiber", 0, { kind: "fiber", tag: "Custom fiber" }]] },
 ];
 
 const CONTAINERS = [
@@ -76,30 +111,15 @@ const ICE_LABELS = { none: "No ice", light: "Light ice", regular: "Regular ice",
 const ICE_FACTORS = { none: 1, light: .92, regular: .82, extra: .70 };
 const SEASON_MONTHS = { all: [0,1,2,3,4,5,6,7,8,9,10,11], winter: [11,0,1], spring: [2,3,4], summer: [5,6,7], autumn: [8,9,10] };
 const FORMAT_COLORS = ["#ee3a31", "#bad9ea", "#d5ee75", "#fbaf40", "#9b6cc0", "#5cc3a5", "#f181b1", "#d7d7d2", "#6574b8"];
-const PRODUCT_API = "https://world.openfoodfacts.org";
-const OFFICIAL_ART = {
-  "can|Coca-Cola|Original Taste · Japan": "https://www.coca-cola.com/content/dam/onexp/ae/en/brands/coca-cola-original-taste/coca_cola_original.png",
-  "can|Coca-Cola|Original Taste · Europe": "https://www.coca-cola.com/content/dam/onexp/ae/en/brands/coca-cola-original-taste/coca_cola_original.png",
-  "can|Coca-Cola|Original Taste · US": "https://www.coca-cola.com/content/dam/onexp/ae/en/brands/coca-cola-original-taste/coca_cola_original.png",
-  "can|Coca-Cola|Zero Sugar": "https://www.coca-cola.com/content/dam/onexp/us/en/brands/coca-cola-original/product-img-kozs.jpg",
-  "can|Coca-Cola|Diet Coke / Light": "https://www.coca-cola.com/content/dam/onexp/us/en/brands/coca-cola-original/product-img-diet-coke.jpg",
-  "can|Coca-Cola|Cherry · US": "https://www.coca-cola.com/content/dam/onexp/us/en/brands/coca-cola-original/product-img-cherry.jpg",
-  "can|Coca-Cola|Vanilla · US": "https://www.coca-cola.com/content/dam/onexp/us/en/brands/coca-cola-original/product-img-vanilla.jpg",
-  "can|Coca-Cola|Caffeine Free · US": "https://www.coca-cola.com/content/dam/onexp/us/en/brands/coca-cola-original/en_coca-cola_prod_caffeine%20free_750x750_v1.jpg",
-  "pet-bottle|Coca-Cola|Original Taste · Japan": "https://www.coca-cola.com/content/dam/onexp/jp/ja/brands/coca-cola/products/product_coke.png",
-  "pet-bottle|Coca-Cola|Original Taste · Europe": "https://www.coca-cola.com/content/dam/onexp/us/en/brands/coca-cola-original/en_coca-cola-original-taste-20-oz_750x750_v1.jpg",
-  "pet-bottle|Coca-Cola|Original Taste · US": "https://www.coca-cola.com/content/dam/onexp/us/en/brands/coca-cola-original/en_coca-cola-original-taste-20-oz_750x750_v1.jpg",
-  "pet-bottle|Coca-Cola|Zero Sugar": "https://www.coca-cola.com/content/dam/onexp/jp/ja/brands/coca-cola/products/product_zero_1215.png",
-  "glass-bottle|Coca-Cola|Mexico cane sugar": "https://www.coca-cola.com/content/dam/onexp/us/en/brands/coca-cola-original/coke-de-mexico.png",
-};
-const FORMAT_ART = {
-  can: OFFICIAL_ART["can|Coca-Cola|Original Taste · Japan"],
-  "glass-bottle": OFFICIAL_ART["glass-bottle|Coca-Cola|Mexico cane sugar"],
-  "pet-bottle": OFFICIAL_ART["pet-bottle|Coca-Cola|Original Taste · Japan"],
-};
-const DEMO_IMAGES = {
-  "Dr Pepper|Zero Sugar": "https://images.openfoodfacts.org/images/products/007/800/003/5476/front_en.106.200.jpg",
-  "Dr Pepper|Cherry": "https://images.openfoodfacts.org/images/products/542/502/741/0123/front_fr.16.200.jpg",
+const ART_ACCENTS = {
+  classic: "#fff4de", "classic-blue": "#f1f4ee", cane: "#f3cf71", "cane-blue": "#efcf55",
+  zero: "#10151f", "zero-blue": "#10151f", diet: "#f1ede4", "diet-blue": "#dce4e8", night: "#f4cf58",
+  cherry: "#a50f3d", "cherry-blue": "#a50f3d", "cherry-zero": "#56152a", "diet-cherry": "#d9a2b4", vanilla: "#e3b76f", "vanilla-zero": "#d3bd93",
+  float: "#edb9c4", "float-zero": "#e0b7c1", "cream-cherry": "#e9c1c5", "cream-cherry-zero": "#d7b0ba",
+  fiber: "#f4f1ea", "fiber-blue": "#e8d6a8", "fiber-gold": "#f4e2a1", prebiotic: "#77bcd5", "prebiotic-cherry": "#e19aae",
+  life: "#87a95c", nitro: "#8466ae", "night-red": "#e7b97c", "night-blue": "#f0d06b", pepper: "#d8a5a7", "pepper-zero": "#10151f", cream: "#e4c6a5",
+  strawberry: "#e69aae", craft: "#d9d4c9", botanical: "#b7cc8f", lime: "#d5ee75", local: "#f1ea92",
+  "local-zero": "#10151f", custom: "#bad9ea", "custom-zero": "#10151f",
 };
 
 const pad = (value) => String(value).padStart(2, "0");
@@ -113,69 +133,30 @@ const countBy = (items, getter) => items.reduce((counts, item) => { const key = 
 const topKey = (counts) => Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] || "—";
 const formatNumber = (value) => Number(value || 0).toLocaleString();
 const escapeHTML = (value) => String(value ?? "").replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
-const safeProductImage = (value) => {
-  try {
-    const url = new URL(value);
-    const approvedHost = url.hostname === "images.openfoodfacts.org" || url.hostname.endsWith(".openfoodfacts.org") || url.hostname === "www.coca-cola.com";
-    return url.protocol === "https:" && approvedHost ? url.href : "";
-  } catch { return ""; }
+const variantData = (brandName, varietyName) => {
+  const brand = byName(brandName);
+  const variety = brand.varieties.find(([name]) => name === varietyName) || brand.varieties[0];
+  return { name: variety[0], kcal: variety[1], meta: variety[2] || { kind: "classic", tag: "Cola" } };
 };
-
-function officialArtFor(brand, variety, container = "can") {
-  const artContainer = container === "japan-mini" ? "can" : container;
-  return safeProductImage(OFFICIAL_ART[`${artContainer}|${brand}|${variety}`] || "");
-}
-
-function imageFromProduct(product) {
-  const selected = product?.selected_images?.front?.display;
-  const selectedUrl = selected && Object.values(selected).find(Boolean);
-  return safeProductImage(selectedUrl || product?.image_front_url || product?.image_front_small_url || "");
-}
-
-function parseQuantity(value) {
-  const text = String(value || "").toLowerCase().replace(",", ".");
-  const matches = [...text.matchAll(/(\d+(?:\.\d+)?)\s*(ml|cl|fl\s*oz|oz|l)\b/g)];
-  const match = matches.at(-1);
-  if (!match) return null;
-  const amount = Number(match[1]);
-  const unit = match[2].replace(/\s/g, "");
-  if (unit === "ml") return Math.round(amount);
-  if (unit === "cl") return Math.round(amount * 10);
-  if (unit === "l") return Math.round(amount * 1000);
-  return Math.round(amount * 29.5735);
-}
-
-function inferContainer(product) {
-  const haystack = `${product?.product_name || ""} ${product?.quantity || ""} ${(product?.packaging_tags || []).join(" ")} ${product?.packaging || ""}`.toLowerCase();
-  if (/glass|verre/.test(haystack)) return "glass-bottle";
-  if (/can|drink-can|cannette|dose|lata/.test(haystack)) return "can";
-  if (/cup|gobelet|fountain/.test(haystack)) return "fountain-cup";
-  if (/bottle|bouteille|pet|flasche|botella/.test(haystack)) return "pet-bottle";
-  return "can";
-}
-
-function normalizeProduct(product) {
-  const nutriments = product?.nutriments || {};
-  const densityValue = nutriments["energy-kcal_100g"] ?? nutriments["energy-kcal_100ml"];
-  const density = Number.isFinite(Number(densityValue)) ? Number(densityValue) : null;
-  const brandName = String(product?.brands || "Unknown brand").split(",")[0].trim() || "Unknown brand";
-  const productName = String(product?.product_name || product?.generic_name || "Unnamed cola").trim();
-  const quantity = String(product?.quantity || "").trim();
-  return {
-    code: String(product?.code || ""), brandName, productName, quantity, density,
-    imageUrl: imageFromProduct(product), sizeMl: parseQuantity(quantity), container: inferContainer(product),
-    countries: Array.isArray(product?.countries_tags) ? product.countries_tags.map((country) => country.replace(/^en:/, "")).slice(0, 3) : [],
-  };
-}
+const brandMark = (name) => name === "Coca-Cola" ? "C" : name === "Dr Pepper" ? "DP" : name.split(/\s|-/).map((word) => word[0]).join("").slice(0, 2).toUpperCase();
+const artStyle = (brandName, varietyName) => {
+  const brand = byName(brandName);
+  const meta = variantData(brandName, varietyName).meta;
+  return `--art-main:${brand.color};--art-ink:${brand.ink};--art-accent:${ART_ACCENTS[meta.kind] || "#f4f1ea"}`;
+};
+const artMarkup = (brandName, varietyName, className = "nordic-can") => {
+  const meta = variantData(brandName, varietyName).meta;
+  return `<span class="${className} art-${escapeHTML(meta.kind)}" style="${artStyle(brandName, varietyName)}"><i></i><b>${escapeHTML(brandMark(brandName))}</b><em>${escapeHTML(meta.tag || "Cola")}</em></span>`;
+};
 
 function makeEntry({ date, time = "12:00", brand, variety, container, sizeMl, sizeLabel, ice = "none" }) {
   const brandData = byName(brand);
   const density = brandData.varieties.find((item) => item[0] === variety)?.[1] ?? 42;
+  const iceFactor = container === "fountain-cup" ? ICE_FACTORS[ice] : 1;
   return {
     id: uid(), date, time, brand, variety, container, sizeMl, sizeLabel,
-    ice, calories: Math.round(density * sizeMl / 100 * ICE_FACTORS[ice]), kcalPer100: density,
-    imageUrl: container === "fountain-cup" ? "" : officialArtFor(brand, variety, container) || DEMO_IMAGES[`${brand}|${variety}`] || "",
-    dataSource: "Built-in regional estimate",
+    ice, calories: Math.round(density * sizeMl / 100 * iceFactor), kcalPer100: density,
+    imageUrl: "", dataSource: "Curated catalogue estimate",
     fountainProfile: container === "fountain-cup" ? (sizeMl === 887 ? "mcdonalds-uae" : "burger-king-us") : "",
     createdAt: new Date().toISOString(),
   };
@@ -187,11 +168,11 @@ function demoEntries() {
   const month = now.getMonth();
   const specs = [
     [0, 1, "Coca-Cola", "Zero Sugar", "can", 350, "350 ml · Japan", "none"],
-    [0, 3, "Pepsi", "Regular · US", "pet-bottle", 500, "500 ml", "none"],
+    [0, 3, "Pepsi", "Original · US", "pet-bottle", 500, "500 ml", "none"],
     [0, 5, "Coca-Cola", "Original Taste · Japan", "fountain-cup", 591, "Regular · 20 oz", "regular"],
     [0, 5, "Coca-Cola", "Zero Sugar", "can", 190, "190 ml · mini", "none"],
     [0, 8, "Dr Pepper", "Cherry", "can", 355, "355 ml · 12 oz", "none"],
-    [0, 11, "Coca-Cola", "Vanilla · US", "can", 330, "330 ml", "light"],
+    [0, 11, "Coca-Cola", "Vanilla", "can", 330, "330 ml", "light"],
     [0, 14, "Pepsi", "Zero Sugar / Max", "can", 330, "330 ml", "none"],
     [0, 16, "Coca-Cola", "Original Taste · Europe", "glass-bottle", 200, "200 ml", "none"],
     [0, 18, "Coca-Cola", "Original Taste · Japan", "can", 350, "350 ml · Japan", "none"],
@@ -199,18 +180,18 @@ function demoEntries() {
     [0, 21, "Fritz-Kola", "Original", "glass-bottle", 330, "330 ml", "none"],
     [0, Math.min(now.getDate(), 24), "Coca-Cola", "Original Taste · Europe", "can", 330, "330 ml", "none"],
     [1, 2, "Coca-Cola", "Zero Sugar", "pet-bottle", 500, "500 ml", "none"],
-    [1, 7, "Pepsi", "Regular · US", "can", 355, "355 ml · 12 oz", "none"],
-    [1, 12, "Coca-Cola", "Cherry · US", "can", 330, "330 ml", "none"],
+    [1, 7, "Pepsi", "Original · US", "can", 355, "355 ml · 12 oz", "none"],
+    [1, 12, "Coca-Cola", "Cherry", "can", 330, "330 ml", "none"],
     [1, 17, "Coca-Cola", "Original Taste · US", "fountain-cup", 887, "Large · 30 oz", "extra"],
     [2, 4, "Jarritos", "Mexican Cola", "glass-bottle", 355, "355 ml", "none"],
     [2, 9, "Coca-Cola", "Zero Sugar", "can", 330, "330 ml", "none"],
     [2, 13, "Dr Pepper", "Original · US", "pet-bottle", 591, "591 ml · 20 oz", "none"],
     [2, 22, "Pepsi", "Zero Sugar / Max", "fountain-cup", 591, "Regular · 20 oz", "regular"],
     [3, 6, "Coca-Cola", "Original Taste · Japan", "japan-mini", 190, "190 ml", "none"],
-    [3, 10, "Coca-Cola", "Vanilla · US", "can", 355, "355 ml · 12 oz", "none"],
+    [3, 10, "Coca-Cola", "Vanilla", "can", 355, "355 ml · 12 oz", "none"],
     [4, 3, "Boylan", "Cane Cola", "glass-bottle", 355, "355 ml", "none"],
     [4, 15, "Coca-Cola", "Zero Sugar", "can", 350, "350 ml · Japan", "none"],
-    [5, 8, "Pepsi", "Regular · US", "can", 330, "330 ml", "none"],
+    [5, 8, "Pepsi", "Original · US", "can", 330, "330 ml", "none"],
     [6, 12, "Coca-Cola", "Original Taste · Europe", "pet-bottle", 500, "500 ml", "none"],
   ];
   return specs
@@ -231,7 +212,7 @@ function loadStore() {
         const legacyFountain = ["mcdonalds-cup", "restaurant-glass"].includes(entry.container);
         const migratedContainer = entry.container === "edition" ? "can" : legacyFountain ? "fountain-cup" : entry.container;
         const fountainProfile = entry.fountainProfile || (entry.container === "mcdonalds-cup" ? "japan-manual" : entry.container === "restaurant-glass" ? "custom" : "");
-        return { ...entry, container: migratedContainer, fountainProfile, imageUrl: legacyFountain ? "" : entry.imageUrl || officialArtFor(entry.brand, entry.variety, migratedContainer) };
+        return { ...entry, container: migratedContainer, fountainProfile, imageUrl: "", dataSource: entry.dataSource || "Curated catalogue estimate" };
       });
       return { entries, demo: false };
     }
@@ -243,8 +224,8 @@ const stored = loadStore();
 const state = {
   cursor: new Date(), selectedDate: new Date(), entries: stored.entries, demo: stored.demo,
   statsYear: new Date().getFullYear(), season: "all", container: "can", sizeMl: 330,
-  sizeLabel: "330 ml", fountainProfile: "burger-king-us", ice: "none", toastTimer: null, externalProduct: null,
-  productSearchCache: new Map(), lastProductSearchAt: 0,
+  sizeLabel: "330 ml", fountainProfile: "burger-king-us", ice: "none", toastTimer: null,
+  brand: "Coca-Cola", variety: "Original Taste · Japan", flowStep: 1,
 };
 
 function saveStore() {
@@ -302,15 +283,10 @@ function renderCalendar() {
     day.className = `calendar-day${date.getMonth() !== month ? " is-outside" : ""}${key === today ? " is-today" : ""}${key === selected ? " is-selected" : ""}`;
     day.dataset.date = key;
     day.setAttribute("aria-label", `${date.toLocaleDateString("en", { month: "long", day: "numeric" })}, ${pours.length} ${pours.length === 1 ? "cola" : "colas"}`);
-    const packshots = pours.slice(0, 4).map((entry, packIndex) => {
-      const image = safeProductImage(entry.imageUrl);
-      const brand = byName(entry.brand);
-      return `<span class="product-pack${image ? "" : " image-missing"}" style="--pack-index:${packIndex};--pack-color:${brand.color};--pack-ink:${brand.ink}">${image ? `<img src="${image}" alt="" loading="lazy" />` : ""}<span class="mini-vessel ${byContainer(entry.container).id}"><i>${escapeHTML(shortBrand(entry.brand).slice(0, 4))}</i></span></span>`;
-    }).join("");
+    const packshots = pours.slice(0, 4).map((entry, packIndex) => `<span class="product-pack" style="--pack-index:${packIndex}">${artMarkup(entry.brand, entry.variety, `mini-vessel ${byContainer(entry.container).id}`)}</span>`).join("");
     const more = pours.length > 4 ? `<span class="pour-count">+${pours.length - 4}</span>` : "";
     const kcal = pours.reduce((sum, entry) => sum + Number(entry.calories || 0), 0);
     day.innerHTML = `<span class="day-number">${date.getDate()}</span>${pours.length ? `<span class="day-kcal">${formatNumber(kcal)} kcal</span>` : ""}<span class="calendar-shelf">${packshots}${more}</span>`;
-    day.querySelectorAll("img").forEach((image) => image.addEventListener("error", () => image.closest(".product-pack").classList.add("image-missing")));
     day.addEventListener("click", () => selectDate(date));
     grid.appendChild(day);
   }
@@ -344,7 +320,7 @@ function renderDay() {
     <div class="day-summary"><span><b>${entries.length}</b> ${entries.length === 1 ? "pour" : "pours"}</span><span><b>${formatNumber(calories)}</b> kcal</span><span><b>${volume}</b> ml</span></div>
     <div class="entry-list">${entries.map((entry) => `
       <article class="entry-card">
-        <div class="entry-mark${safeProductImage(entry.imageUrl) ? " has-image" : ""}" style="${chipStyle(entry)}">${safeProductImage(entry.imageUrl) ? `<img src="${safeProductImage(entry.imageUrl)}" alt="" />` : escapeHTML(shortBrand(entry.brand).slice(0, 2).toUpperCase())}</div>
+        <div class="entry-mark has-art">${artMarkup(entry.brand, entry.variety, "entry-pack")}</div>
         <div class="entry-copy"><strong>${escapeHTML(entry.brand)} · ${escapeHTML(entry.variety)}</strong><span>${escapeHTML(entry.time)} · ${escapeHTML(entry.sizeLabel)} ${escapeHTML(byContainer(entry.container).name.toLowerCase())} · ${escapeHTML(ICE_LABELS[entry.ice] || "No ice")}</span>${entry.dataSource || entry.fountainProfile ? `<small>${escapeHTML(entry.fountainProfile ? `${byFountainProfile(entry.fountainProfile).shortName} · ` : "")}${escapeHTML(entry.dataSource || "")}</small>` : ""}</div>
         <div class="entry-calories"><b>${formatNumber(entry.calories)}</b> kcal</div>
         <button class="delete-entry" data-id="${escapeHTML(entry.id)}" type="button" aria-label="Delete ${escapeHTML(entry.brand)} ${escapeHTML(entry.variety)}">×</button>
@@ -362,144 +338,54 @@ function deleteEntry(id) {
   showToast("Pour removed.");
 }
 
-function setProductSearchStatus(message, error = false) {
-  const status = document.querySelector("#product-search-status");
-  status.textContent = message;
-  status.classList.toggle("is-error", error);
+function autoAdvance(targetId, step) {
+  state.flowStep = Math.max(state.flowStep, step);
+  updateFlowProgress();
+  const target = document.querySelector(`#${targetId}`);
+  if (target) setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 90);
 }
 
-function renderProductResults(products, fallbackMessage = "") {
-  const root = document.querySelector("#product-results");
-  if (!products.length) {
-    root.innerHTML = "";
-    setProductSearchStatus(fallbackMessage || "No matching products had enough information to display.", true);
-    return;
-  }
-  root.innerHTML = products.map((product, index) => `
-    <button class="product-result" data-product-index="${index}" type="button">
-      <span class="product-result-image">${product.imageUrl ? `<img src="${product.imageUrl}" alt="" />` : `<span class="result-fallback">COLA</span>`}</span>
-      <strong>${escapeHTML(product.productName)}</strong>
-      <span>${escapeHTML(product.brandName)}${product.quantity ? ` · ${escapeHTML(product.quantity)}` : ""}</span>
-      <small>${product.density === null ? "Calories not recorded" : `${product.density.toFixed(product.density % 1 ? 1 : 0)} kcal / 100 ml`}</small>
-    </button>`).join("");
-  root.querySelectorAll(".product-result").forEach((button) => button.addEventListener("click", () => selectOnlineProduct(products[Number(button.dataset.productIndex)])));
-  setProductSearchStatus(`${products.length} products ready. Choose the exact package you drank.`);
+function updateFlowProgress() {
+  document.querySelectorAll("#flow-progress i").forEach((dot, index) => dot.classList.toggle("is-active", index < state.flowStep));
 }
 
-async function searchProducts() {
-  const selectedBrandTag = document.querySelector("#online-brand").value;
-  const brandTag = selectedBrandTag === "custom" ? document.querySelector("#online-custom-brand").value.trim().toLowerCase().replace(/\s+/g, "-") : selectedBrandTag;
-  const regionTag = document.querySelector("#online-region").value;
-  const query = document.querySelector("#online-query").value.trim();
-  const digits = query.replace(/\D/g, "");
-  const cacheKey = `${brandTag}|${regionTag}|${query.toLowerCase()}`;
-  if (state.productSearchCache.has(cacheKey)) {
-    renderProductResults(state.productSearchCache.get(cacheKey));
-    return;
-  }
-  const elapsed = Date.now() - state.lastProductSearchAt;
-  if (elapsed < 6200) {
-    setProductSearchStatus(`Please wait ${Math.ceil((6200 - elapsed) / 1000)} seconds before another database search.`, true);
-    return;
-  }
-  state.lastProductSearchAt = Date.now();
-  setProductSearchStatus("Opening the world shelf…");
-  document.querySelector("#product-results").innerHTML = "";
-  const fields = "code,product_name,generic_name,brands,quantity,nutriments,selected_images,image_front_small_url,image_front_url,packaging_tags,packaging,countries_tags";
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
-  try {
-    let rawProducts = [];
-    if (/^\d{8,14}$/.test(digits)) {
-      const response = await fetch(`${PRODUCT_API}/api/v3/product/${encodeURIComponent(digits)}?fields=${fields}`, { signal: controller.signal });
-      if (!response.ok) throw new Error(`Product lookup returned ${response.status}`);
-      const payload = await response.json();
-      if (payload.product) rawProducts = [{ ...payload.product, code: payload.code || digits }];
-    } else {
-      const params = new URLSearchParams({ categories_tags_en: "colas", page_size: "48", sort_by: "popularity_key", fields });
-      if (brandTag) params.set("brands_tags", brandTag);
-      if (regionTag) params.set("countries_tags_en", regionTag);
-      const response = await fetch(`${PRODUCT_API}/api/v2/search?${params}`, { signal: controller.signal });
-      if (!response.ok) throw new Error(`Product search returned ${response.status}`);
-      const payload = await response.json();
-      rawProducts = payload.products || [];
-    }
-    let products = rawProducts.map(normalizeProduct).filter((product) => product.productName && (product.imageUrl || product.density !== null));
-    if (query && !/^\d{8,14}$/.test(digits)) {
-      const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-      const filtered = products.filter((product) => {
-        const haystack = `${product.productName} ${product.brandName} ${product.quantity} ${product.code}`.toLowerCase();
-        return words.every((word) => haystack.includes(word));
-      });
-      if (filtered.length) products = filtered;
-    }
-    products = products.slice(0, 18);
-    state.productSearchCache.set(cacheKey, products);
-    renderProductResults(products, query ? "No exact match appeared in this brand and market. Try a broader phrase or the barcode." : "No products were returned for that market.");
-  } catch (error) {
-    const message = error.name === "AbortError" ? "The product shelf took too long to answer. Try again." : "The online shelf is unavailable just now. The built-in collection below still works offline.";
-    setProductSearchStatus(message, true);
-  } finally { clearTimeout(timeout); }
+function renderBrands() {
+  const root = document.querySelector("#brand-options");
+  root.innerHTML = CATALOG.map((brand) => `<button class="brand-tile${brand.name === state.brand ? " is-active" : ""}" data-brand="${escapeHTML(brand.name)}" type="button"><span class="brand-glyph" style="--brand-color:${brand.color};--brand-ink:${brand.ink}">${escapeHTML(brandMark(brand.name))}</span><b>${escapeHTML(brand.name)}</b></button>`).join("");
+  root.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
+    state.brand = button.dataset.brand;
+    state.variety = byName(state.brand).varieties[0][0];
+    renderBrands();
+    renderVarieties();
+    renderContainers();
+    updateCustomField();
+    updateEstimate();
+    autoAdvance("variant-step", 2);
+  }));
 }
 
-function selectOnlineProduct(product) {
-  state.externalProduct = product;
-  state.container = product.container || state.container;
-  if (product.sizeMl) {
-    state.sizeMl = product.sizeMl;
-    state.sizeLabel = product.quantity || `${product.sizeMl} ml`;
-  }
-  renderContainers();
-  renderSizes();
-  const card = document.querySelector("#selected-online-product");
-  card.hidden = false;
-  const image = document.querySelector("#selected-product-image");
-  image.src = product.imageUrl || "";
-  image.hidden = !product.imageUrl;
-  document.querySelector("#selected-product-name").textContent = `${product.brandName} · ${product.productName}`;
-  document.querySelector("#selected-product-facts").textContent = `${product.quantity || "Size not recorded"} · ${product.density === null ? "Calories not recorded" : `${product.density} kcal / 100 ml`} · #${product.code}`;
-  document.querySelector(".manual-catalogue").open = false;
-  updateEstimate();
-  showToast("Real product selected.");
-}
-
-function clearOnlineProduct(showMessage = true) {
-  state.externalProduct = null;
-  document.querySelector("#selected-online-product").hidden = true;
-  updateEstimate();
-  if (showMessage) showToast("Using the built-in collection.");
-}
-
-function populateBrands() {
-  document.querySelector("#entry-brand").innerHTML = CATALOG.map((brand) => `<option value="${brand.name}">${brand.name}</option>`).join("");
-  populateVarieties();
-}
-
-function populateVarieties() {
-  const brand = byName(document.querySelector("#entry-brand").value);
-  const select = document.querySelector("#entry-variety");
-  const previous = select.value;
-  select.innerHTML = brand.varieties.map(([name]) => `<option value="${name}">${name}</option>`).join("");
-  if (brand.varieties.some(([name]) => name === previous)) select.value = previous;
-  updateCustomField();
-  updateEstimate();
+function renderVarieties() {
+  const brand = byName(state.brand);
+  if (!brand.varieties.some(([name]) => name === state.variety)) state.variety = brand.varieties[0][0];
+  const root = document.querySelector("#variant-options");
+  root.innerHTML = brand.varieties.map(([name, kcal, meta]) => `<button class="variant-tile${name === state.variety ? " is-active" : ""}" data-variety="${escapeHTML(name)}" type="button">${artMarkup(brand.name, name, "nordic-can")}<span><b>${escapeHTML(name)}</b><small>${escapeHTML(meta?.tag || "Cola")} · ${kcal ? `${kcal} kcal / 100 ml` : "0 kcal"}</small>${meta?.note ? `<em>${escapeHTML(meta.note)}</em>` : ""}</span></button>`).join("");
+  root.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
+    state.variety = button.dataset.variety;
+    renderVarieties();
+    renderContainers();
+    updateCustomField();
+    updateEstimate();
+    autoAdvance("format-step", 3);
+  }));
 }
 
 function renderContainers() {
   const root = document.querySelector("#container-options");
   root.innerHTML = CONTAINERS.map((container) => {
-    const art = safeProductImage(FORMAT_ART[container.id] || "");
-    const visual = art
-      ? `<img class="format-photo ${container.id}" src="${art}" alt="" loading="lazy" />`
-      : `<span class="vessel-art ${container.id}"><i class="vessel-shine"></i><i class="vessel-label"></i><b>COLA</b></span>`;
+    const visual = `<span class="vessel-art ${container.id}" style="${artStyle(state.brand, state.variety)}"><i class="vessel-shine"></i><i class="vessel-label"></i><b>${escapeHTML(brandMark(state.brand))}</b></span>`;
     return `<button class="container-option${container.id === state.container ? " is-active" : ""}" data-container="${container.id}" type="button"><span class="format-stage">${visual}</span><span>${container.name}</span></button>`;
   }).join("");
   root.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => setContainer(button.dataset.container)));
-  root.querySelectorAll("img").forEach((image) => image.addEventListener("error", () => {
-    const stage = image.closest(".format-stage");
-    const id = image.closest("button").dataset.container;
-    stage.innerHTML = `<span class="vessel-art ${id}"><i class="vessel-shine"></i><i class="vessel-label"></i><b>COLA</b></span>`;
-  }));
 }
 
 function setContainer(id) {
@@ -512,6 +398,21 @@ function setContainer(id) {
   renderContainers();
   renderSizes();
   updateEstimate();
+  autoAdvance(id === "fountain-cup" ? "fountain-profile-panel" : "size-step", 3);
+}
+
+function renderFountainProfiles() {
+  const root = document.querySelector("#fountain-profile-options");
+  root.innerHTML = Object.entries(FOUNTAIN_PROFILES).map(([id, profile]) => `<button class="fountain-profile-option${id === state.fountainProfile ? " is-active" : ""}" data-profile="${id}" type="button"><b>${escapeHTML(profile.name)}</b><small>${profile.custom ? "Choose label + enter ml" : `${profile.sizes.length} published sizes`}</small></button>`).join("");
+  root.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
+    state.fountainProfile = button.dataset.profile;
+    const preferred = byFountainProfile(state.fountainProfile).sizes[0];
+    state.sizeMl = preferred[0];
+    state.sizeLabel = preferred[1];
+    renderSizes();
+    updateEstimate();
+    autoAdvance("size-step", 3);
+  }));
 }
 
 function renderSizes() {
@@ -519,17 +420,17 @@ function renderSizes() {
   const root = document.querySelector("#size-options");
   const fountainProfile = byFountainProfile(state.fountainProfile);
   const sizes = [...(state.container === "fountain-cup" ? fountainProfile.sizes : container.sizes)];
-  if (state.externalProduct?.sizeMl && !sizes.some(([ml, label]) => ml === state.sizeMl && label === state.sizeLabel)) sizes.unshift([state.sizeMl, state.sizeLabel]);
   root.innerHTML = sizes.map(([ml, label]) => `<button class="size-option${ml === state.sizeMl && label === state.sizeLabel ? " is-active" : ""}" data-ml="${ml}" data-label="${escapeHTML(label)}" type="button">${escapeHTML(label)}</button>`).join("");
   root.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
     state.sizeMl = Number(button.dataset.ml);
     state.sizeLabel = button.dataset.label;
     renderSizes();
     updateEstimate();
+    autoAdvance("ice-step", 4);
   }));
   const fountainPanel = document.querySelector("#fountain-profile-panel");
   fountainPanel.hidden = state.container !== "fountain-cup";
-  document.querySelector("#fountain-profile").value = state.fountainProfile;
+  renderFountainProfiles();
   document.querySelector("#fountain-profile-note").textContent = fountainProfile.note;
   const source = document.querySelector("#fountain-profile-source");
   source.hidden = !fountainProfile.source;
@@ -540,53 +441,37 @@ function renderSizes() {
 }
 
 function updateCustomField() {
-  const brand = document.querySelector("#entry-brand").value;
-  const variety = document.querySelector("#entry-variety").value;
-  document.querySelector("#custom-name-field").hidden = !(brand === "Other / custom" || variety.includes("Custom"));
+  document.querySelector("#custom-name-field").hidden = !(state.brand === "Other / custom" || state.variety.includes("Custom"));
 }
 
 function selectedProduct() {
-  const brandName = document.querySelector("#entry-brand").value || CATALOG[0].name;
+  const brandName = state.brand || CATALOG[0].name;
   const brand = byName(brandName);
-  const varietyName = document.querySelector("#entry-variety").value || brand.varieties[0][0];
+  const varietyName = state.variety || brand.varieties[0][0];
   const density = brand.varieties.find(([name]) => name === varietyName)?.[1] ?? 42;
-  const customName = document.querySelector("#entry-custom-name").value.trim();
+  const isCustom = state.brand === "Other / custom" || state.variety.includes("Custom");
+  const customName = isCustom ? document.querySelector("#entry-custom-name").value.trim() : "";
   const fountainProfile = byFountainProfile(state.fountainProfile);
   const customSize = state.container === "custom" || (state.container === "fountain-cup" && fountainProfile.custom);
   const sizeMl = customSize ? Math.max(1, Number(document.querySelector("#entry-custom-size").value || 350)) : state.sizeMl;
   const sizeLabel = customSize ? `${state.container === "fountain-cup" ? `${state.sizeLabel} · ` : ""}${sizeMl} ml` : state.sizeLabel;
-  if (state.externalProduct) {
-    return {
-      brand: byName(state.externalProduct.brandName), brandName: state.externalProduct.brandName,
-      varietyName: state.externalProduct.productName, density: state.externalProduct.density,
-      sizeMl, sizeLabel, imageUrl: state.container === "fountain-cup" ? "" : state.externalProduct.imageUrl, barcode: state.externalProduct.code,
-      dataSource: "Open Food Facts · community label data",
-    };
-  }
-  const imageUrl = state.container === "fountain-cup" ? "" : officialArtFor(brandName, varietyName, state.container);
-  const dataSource = imageUrl ? "Official brand art · built-in nutrition estimate" : "Built-in estimate · match the package online for exact data";
-  return { brand, brandName: customName || brandName, varietyName, density, sizeMl, sizeLabel, imageUrl, barcode: "", dataSource };
+  return { brand, brandName: customName || brandName, varietyName, density, sizeMl, sizeLabel, imageUrl: "", barcode: "", dataSource: "Curated catalogue estimate" };
 }
 
 function updateEstimate() {
-  if (!document.querySelector("#entry-brand").value) return;
   const product = selectedProduct();
-  document.querySelector("#entry-calories").value = product.density === null ? 0 : Math.round(product.density * product.sizeMl / 100 * ICE_FACTORS[state.ice]);
+  const iceFactor = state.container === "fountain-cup" ? ICE_FACTORS[state.ice] : 1;
+  document.querySelector("#entry-calories").value = Math.round(product.density * product.sizeMl / 100 * iceFactor);
   document.querySelector("#preview-name").textContent = `${product.brandName} · ${product.varietyName}`;
   const fountainContext = state.container === "fountain-cup" ? ` · ${byFountainProfile(state.fountainProfile).shortName}` : "";
   document.querySelector("#preview-format").textContent = `${product.sizeLabel} ${byContainer(state.container).name.toLowerCase()}${fountainContext}`;
   document.querySelector("#preview-ice").textContent = ICE_LABELS[state.ice];
-  const vessel = document.querySelector("#preview-vessel");
-  const productImage = document.querySelector("#preview-product-image");
-  const imageUrl = safeProductImage(product.imageUrl);
-  productImage.src = imageUrl || "";
-  productImage.hidden = !imageUrl;
-  vessel.hidden = Boolean(imageUrl);
-  vessel.className = `preview-vessel ${state.container}`;
-  vessel.style.setProperty("--preview-color", product.brand.color);
-  vessel.style.setProperty("--preview-ink", product.brand.ink);
-  document.querySelector("#preview-source").textContent = product.density === null ? "Open Food Facts · calories missing — enter the package value" : product.dataSource;
-  document.querySelector("#submit-label").textContent = Number(document.querySelector("#entry-quantity").value) > 1 ? `Add ${document.querySelector("#entry-quantity").value} pours` : "Add to the calendar";
+  const dock = document.querySelector("#dock-art");
+  dock.innerHTML = `<span class="preview-vessel ${state.container}" style="--preview-color:${product.brand.color};--preview-ink:${product.brand.ink};--art-accent:${ART_ACCENTS[variantData(state.brand, state.variety).meta.kind] || "#f4f1ea"}"><span>${escapeHTML(brandMark(state.brand))}</span></span>`;
+  const meta = variantData(state.brand, state.variety).meta;
+  document.querySelector("#preview-source").textContent = `${meta.note || meta.tag || "Curated cola"} · ${product.density ? `${product.density} kcal / 100 ml` : "0 kcal"}. Package label is final.`;
+  const quantity = Number(document.querySelector("#entry-quantity").value);
+  document.querySelector("#submit-label").textContent = quantity > 1 ? `Log ${quantity} pours` : "Log this pour";
 }
 
 function openEntry() {
@@ -594,10 +479,21 @@ function openEntry() {
   document.querySelector("#entry-date").value = dateKey(state.selectedDate || now);
   document.querySelector("#entry-time").value = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
   document.querySelector("#entry-quantity").value = 1;
+  document.querySelector("#entry-custom-name").value = "";
+  state.ice = "none";
+  document.querySelectorAll("#ice-options button").forEach((button) => button.classList.toggle("is-active", button.dataset.ice === state.ice));
+  state.flowStep = 1;
+  renderBrands();
+  renderVarieties();
+  renderContainers();
+  renderSizes();
+  updateCustomField();
+  updateFlowProgress();
   document.querySelector("#entry-modal").hidden = false;
   document.body.classList.add("modal-open");
   updateEstimate();
-  setTimeout(() => document.querySelector("#entry-brand").focus(), 50);
+  document.querySelector("#entry-scroll").scrollTop = 0;
+  setTimeout(() => document.querySelector("#close-entry").focus(), 50);
 }
 
 function closeEntry() {
@@ -618,7 +514,7 @@ function submitEntry(event) {
       id: uid(), date, time, brand: product.brandName, variety: product.varietyName,
       container: state.container, sizeMl: product.sizeMl, sizeLabel: product.sizeLabel, ice: state.ice,
       calories: Math.max(0, Number(document.querySelector("#entry-calories").value || 0)), kcalPer100: product.density,
-      imageUrl: product.imageUrl || "", barcode: product.barcode || "", dataSource: product.dataSource,
+      imageUrl: "", barcode: "", dataSource: product.dataSource,
       fountainProfile: state.container === "fountain-cup" ? state.fountainProfile : "",
       createdAt: new Date().toISOString(),
     });
@@ -660,8 +556,17 @@ function populateYears() {
   years.add(new Date().getFullYear());
   const sorted = [...years].sort((a, b) => b - a);
   if (!sorted.includes(Number(state.statsYear))) state.statsYear = sorted[0];
-  const select = document.querySelector("#stats-year");
-  select.innerHTML = sorted.map((year) => `<option value="${year}"${Number(state.statsYear) === year ? " selected" : ""}>${year}</option>`).join("");
+  document.querySelector("#stats-year-value").textContent = state.statsYear;
+  document.querySelector("#stats-year-down").disabled = Number(state.statsYear) <= Math.min(...sorted);
+  document.querySelector("#stats-year-up").disabled = Number(state.statsYear) >= Math.max(...sorted);
+}
+
+function stepStatsYear(direction) {
+  const years = [...new Set([...state.entries.map((entry) => dateFromKey(entry.date).getFullYear()), new Date().getFullYear()])].sort((a, b) => b - a);
+  const index = Math.max(0, years.indexOf(Number(state.statsYear)));
+  const nextIndex = Math.min(years.length - 1, Math.max(0, index + direction));
+  state.statsYear = years[nextIndex];
+  renderStats();
 }
 
 function renderStats() {
@@ -743,7 +648,7 @@ async function importJson(event) {
       const legacyFountain = ["mcdonalds-cup", "restaurant-glass"].includes(entry.container);
       const container = entry.container === "edition" ? "can" : legacyFountain ? "fountain-cup" : entry.container;
       const fountainProfile = entry.fountainProfile || (entry.container === "mcdonalds-cup" ? "japan-manual" : entry.container === "restaurant-glass" ? "custom" : "");
-      return { ...entry, id: entry.id || uid(), container, fountainProfile, imageUrl: legacyFountain ? "" : entry.imageUrl || officialArtFor(entry.brand, entry.variety, container) };
+      return { ...entry, id: entry.id || uid(), container, fountainProfile, imageUrl: "", dataSource: entry.dataSource || "Curated catalogue estimate" };
     });
     if (!window.confirm(`Import ${valid.length} pours? This replaces the archive currently on this device.`)) return;
     state.entries = valid; state.demo = false; saveStore(); renderAll(); showToast(`${valid.length} pours imported.`);
@@ -835,32 +740,19 @@ document.querySelector("#add-selected-day").addEventListener("click", openEntry)
 document.querySelector("#close-entry").addEventListener("click", closeEntry);
 document.querySelector("#entry-modal").addEventListener("click", (event) => { if (event.target.id === "entry-modal") closeEntry(); });
 document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !document.querySelector("#entry-modal").hidden) closeEntry(); });
-document.querySelector("#entry-brand").addEventListener("change", () => { clearOnlineProduct(false); populateVarieties(); });
-document.querySelector("#entry-variety").addEventListener("change", () => { clearOnlineProduct(false); updateCustomField(); updateEstimate(); });
 document.querySelector("#entry-custom-name").addEventListener("input", updateEstimate);
 document.querySelector("#entry-custom-size").addEventListener("input", updateEstimate);
-document.querySelector("#fountain-profile").addEventListener("change", (event) => {
-  state.fountainProfile = event.target.value;
-  const preferred = byFountainProfile(state.fountainProfile).sizes[0];
-  state.sizeMl = preferred[0];
-  state.sizeLabel = preferred[1];
-  renderSizes();
-  updateEstimate();
-});
 document.querySelectorAll("#ice-options button").forEach((button) => button.addEventListener("click", () => {
   state.ice = button.dataset.ice;
   document.querySelectorAll("#ice-options button").forEach((item) => item.classList.toggle("is-active", item === button));
   updateEstimate();
+  autoAdvance("review-step", 5);
 }));
 document.querySelector("#quantity-down").addEventListener("click", () => { const input = document.querySelector("#entry-quantity"); input.value = Math.max(1, Number(input.value) - 1); updateEstimate(); });
 document.querySelector("#quantity-up").addEventListener("click", () => { const input = document.querySelector("#entry-quantity"); input.value = Math.min(12, Number(input.value) + 1); updateEstimate(); });
 document.querySelector("#entry-form").addEventListener("submit", submitEntry);
-document.querySelector("#search-products").addEventListener("click", searchProducts);
-document.querySelector("#online-brand").addEventListener("change", (event) => { document.querySelector("#online-custom-brand-field").hidden = event.target.value !== "custom"; });
-document.querySelector("#online-query").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); searchProducts(); } });
-document.querySelector("#clear-online-product").addEventListener("click", () => clearOnlineProduct(true));
-document.querySelector("#preview-product-image").addEventListener("error", () => { document.querySelector("#preview-product-image").hidden = true; document.querySelector("#preview-vessel").hidden = false; });
-document.querySelector("#stats-year").addEventListener("change", (event) => { state.statsYear = Number(event.target.value); renderStats(); });
+document.querySelector("#stats-year-down").addEventListener("click", () => stepStatsYear(1));
+document.querySelector("#stats-year-up").addEventListener("click", () => stepStatsYear(-1));
 document.querySelectorAll(".season-tab").forEach((button) => button.addEventListener("click", () => {
   state.season = button.dataset.season;
   document.querySelectorAll(".season-tab").forEach((item) => item.classList.toggle("is-active", item === button));
@@ -873,7 +765,8 @@ document.querySelector("#import-json").addEventListener("change", importJson);
 document.querySelector("#clear-data").addEventListener("click", clearData);
 document.querySelector("#start-fresh").addEventListener("click", () => { state.entries = []; state.demo = false; saveStore(); renderAll(); showToast("A clean calendar is ready."); });
 
-populateBrands();
+renderBrands();
+renderVarieties();
 renderContainers();
 renderSizes();
 renderAll();

@@ -1,31 +1,38 @@
-# Product data and image sources
+# Product and nutrition sources
 
-COLA / INDEX uses two layers of product information:
+COLA / INDEX is deliberately selection-only and fully offline. Its compact catalogue is curated from manufacturer information instead of querying a live product database.
 
-1. **The live product shelf** queries Open Food Facts only when the user presses **Search products**. Returned product names, barcodes, quantities, nutrition fields, market tags, and community packshots are shown with attribution. Repeated searches are cached for the session and the interface enforces a delay between new requests to respect the service's published search limits.
-2. **The offline collection** provides convenient regional presets when a matching product is not available. Built-in Coca-Cola selections use product art loaded from official Coca-Cola pages where a matching visual is available. Nutrition values remain editable estimates. Regional formulas and package labels can differ, so the physical label is always the final source.
-3. **Fountain profiles** keep restaurant cups honest. Chains use different naming and volumes in different markets, so each published reference is labelled by chain and country. Ice reduces the estimated liquid pour; the calorie total remains editable.
+## How the app uses the references
 
-## Primary references
+1. **Regional cola presets** provide practical calorie-per-100-ml estimates. Recipes and packages change, so the physical label remains the final source.
+2. **Diet/Light and Zero Sugar remain separate.** Coca-Cola and Pepsi describe them as different taste profiles or recipes, even when both contain no sugar and few or no calories.
+3. **Fiber colas are first-class choices.** The catalogue includes Coca-Cola Plus, Pepsi Special Zero, Pepsi Prebiotic Cola, Pepsi Prebiotic Cherry Vanilla, and Kirin Mets Cola.
+4. **Fountain profiles are market-specific.** Restaurant cup names and volumes vary by chain and country. Ice reduces the app’s estimated liquid pour; the calorie value remains editable.
+5. **Artwork is original.** The app ships no official product photos. Its CSS illustrations use simplified color, flavor, and format cues to create a consistent Nordic collection. Product and company names remain trademarks of their owners.
 
-- Open Food Facts API introduction and rate limits: https://openfoodfacts.github.io/openfoodfacts-server/api/
-- Open Food Facts search endpoint: https://openfoodfacts.github.io/documentation/docs/Product-Opener/v2/search/get-search/
-- Open Food Facts image fields: https://openfoodfacts.github.io/openfoodfacts-server/api/how-to-download-images/
-- Coca-Cola Japan nutrition information: https://www.coca-cola.com/jp/ja/brands/coca-cola/products
-- Coca-Cola US product and nutrition information: https://www.coca-cola.com/us/en/brands/coca-cola/products/original
-- Pepsi US products: https://www.pepsi.com/products
-- Pepsi Zero Sugar nutrition information: https://www.pepsi.com/products/pepsi-zero-sugar
-- Coca-Cola Japan official product artwork and package line-up: https://www.coca-cola.com/jp/ja/brands/coca-cola/products
-- Coca-Cola US official product artwork: https://www.coca-cola.com/us/en/brands/coca-cola/products/original
-- Coca-Cola UAE official Original Taste can artwork: https://www.coca-cola.com/ae/en/brands/coca-cola
+## Official cola references
+
+- Coca-Cola Japan products and nutrition: https://www.coca-cola.com/jp/ja/brands/coca-cola/products
+- Coca-Cola US original and caffeine-free products: https://www.coca-cola.com/us/en/brands/coca-cola/products/original
+- Coca-Cola US cherry, vanilla, and Cherry Float products: https://www.coca-cola.com/us/en/brands/coca-cola/products/coca-cola-flavors
+- Coca-Cola explanation of Zero Sugar versus Diet Coke: https://www.coca-cola.com/us/en/offerings/faq/whats-the-difference-between-coca-cola-zero-sugar-and-diet-coke
+- Coca-Cola Plus product information: https://j.cocacola.co.jp/info/faq/detail.htm?faq=20660
+- Coca-Cola Plus launch and functional-ingredient background: https://www.coca-cola.com/jp/ja/media-center/news-20190124-01
+- Pepsi products: https://www.pepsi.com/products
+- Pepsi FAQ explaining Diet Pepsi versus Pepsi Zero Sugar: https://www.pepsi.com/faq
+- Pepsi Prebiotic Cola nutrition: https://www.pepsi.com/products/pepsi-prebiotic-cola
+- Pepsi Prebiotic Cherry Vanilla nutrition: https://www.pepsi.com/products/pepsi-prebiotic-cola-cherry-vanilla
+- Pepsi Special Zero product information: https://mobile.suntory.co.jp/softdrink/pepsi/products/lineup/pepsi-special.html
+- Pepsi Special Zero nutrition table: https://products.suntory.co.jp/d/4901777235984/
+- Kirin Mets Cola official nutrition sheet: https://www.kirin.co.jp/products/info/tokuho/kirin_mets_480_211116.pdf
+
+Pepsi Prebiotic Cola’s page has shown inconsistent calorie marketing copy and label-table values. COLA / INDEX uses the displayed nutrition table as its estimate and explicitly reminds the user to check the current package.
 
 ## Fountain references
 
-- Burger King USA nutrition guide: https://origin.bk.com/pdfs/nutrition.pdf — published no-ice fountain servings of 16, 20, 29, and 38 fl oz (473, 591, 858, and 1,124 ml when rounded). The app presents these as Small, Regular, Large, and Mega while noting Burger King’s original Medium and King naming.
-- McDonald’s UAE nutrition guide: https://www.mcdonalds.com/content/dam/sites/ArabiaGWS/english/Feature-Callout/Desktop/AllergensGuide.pdf?m= — published 12, 16, 21, and 30 fl oz references (355, 473, 621, and 887 ml).
-- KFC Canada nutrition and allergen page: https://www.kfc.ca/nutrition-allergen — published Regular 20 oz and Large 32 oz fountain choices (591 and 946 ml).
-- McDonald’s Japan Coca-Cola menu: https://www.mcdonalds.co.jp/products/3150/ — publishes S/M/L and includes ice in displayed nutrition, but does not publish dependable millilitres.
-- KFC Japan drink promotion: https://japan.kfc.co.jp/news_release/8161 — publishes S/M/L labels without millilitres.
-- Burger King Japan Big Drink announcement: https://www.burgerking.co.jp/images/notice/2026/05/28/f30bcab8-4664-4815-a3fd-4e3423da1455.pdf — defines Big as twice the M-size liquid amount without publishing the M-size millilitres.
-
-Open Food Facts database content is reused under the Open Database License (ODbL). Product images remain associated with their respective contributors and brands and are loaded from the source service rather than copied into this package. Official Coca-Cola images likewise remain hosted by and attributed to the manufacturer; COLA / INDEX does not claim ownership of any brand artwork or trademarks.
+- Burger King USA nutrition guide: https://origin.bk.com/pdfs/nutrition.pdf — 16, 20, 29, and 38 fl oz references (473, 591, 858, and 1,124 ml rounded). The app presents these as Small, Regular, Large, and Mega.
+- McDonald’s UAE nutrition guide: https://www.mcdonalds.com/content/dam/sites/ArabiaGWS/english/Feature-Callout/Desktop/AllergensGuide.pdf?m= — 12, 16, 21, and 30 fl oz references (355, 473, 621, and 887 ml).
+- KFC Canada nutrition and allergen page: https://www.kfc.ca/nutrition-allergen — Regular 20 oz and Large 32 oz choices (591 and 946 ml).
+- McDonald’s Japan Coca-Cola menu: https://www.mcdonalds.co.jp/products/3150/ — S/M/L labels without a dependable published millilitre value.
+- KFC Japan drink information: https://japan.kfc.co.jp/news_release/8161 — S/M/L labels without millilitres.
+- Burger King Japan Big Drink announcement: https://www.burgerking.co.jp/images/notice/2026/05/28/f30bcab8-4664-4815-a3fd-4e3423da1455.pdf — Big defined relative to M without publishing the M-size millilitres.
