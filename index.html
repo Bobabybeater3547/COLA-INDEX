@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f4f1ea" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="description" content="COLA / INDEX — a beautifully simple personal cola diary and yearly pour report." />
+    <meta name="description" content="COLA / INDEX — a beautifully simple personal cola diary with an interactive Nordic Annual Pour Study." />
     <title>COLA / INDEX — Your personal pour archive</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="styles.css" />
@@ -22,7 +22,10 @@
           <button class="view-tab is-active" data-view="calendar" type="button">Calendar</button>
           <button class="view-tab" data-view="yearbook" type="button">Yearbook</button>
         </nav>
-        <button class="add-button" id="open-entry" type="button"><span aria-hidden="true">+</span> Log a cola</button>
+        <div class="top-actions">
+          <button class="settings-button" id="open-settings" type="button" aria-label="Open settings"><span aria-hidden="true">⚙</span></button>
+          <button class="add-button" id="open-entry" type="button"><span aria-hidden="true">+</span> Log a cola</button>
+        </div>
       </header>
 
       <div class="demo-banner" id="demo-banner">
@@ -96,42 +99,102 @@
             <button class="season-tab" data-season="autumn" type="button">Autumn</button>
           </div>
 
-          <div class="stats-poster" id="stats-poster">
-            <section class="poster-lead">
-              <div class="poster-stamp"><span id="poster-year">2026</span><small id="poster-season">Annual edition</small></div>
-              <div class="poster-title-block">
-                <p class="poster-kicker">COLA / INDEX · PERSONAL POUR REPORT</p>
-                <h2><span class="brand-accent" id="favorite-brand">No pours</span><br />ruled <span class="scope-word" id="favorite-scope">the year</span>.</h2>
-                <p id="favorite-detail">Log your first cola to begin the report.</p>
+          <div class="stats-poster pour-study" id="stats-poster">
+            <section class="study-cover">
+              <header class="study-masthead">
+                <p>COLA / INDEX · ANNUAL POUR STUDY</p>
+                <div class="study-edition"><span id="poster-year">2026</span><small id="poster-season">Annual edition</small></div>
+              </header>
+
+              <div class="study-cover-grid">
+                <div class="study-identity">
+                  <p class="poster-kicker">A PORTRAIT IN VOLUME</p>
+                  <h2><span class="brand-accent" id="favorite-brand">No pours</span><br />defined <span class="scope-word" id="favorite-scope">the year</span>.</h2>
+                  <p id="favorite-detail">Log your first cola to begin the study.</p>
+                  <div class="study-rule" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+
+                <button class="volume-installation" id="volume-installation" type="button" aria-label="Animate the cola sculpture">
+                  <span class="pour-halo" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="volume-vessel can" id="volume-vessel">
+                    <span class="glass-backdrop" aria-hidden="true"></span>
+                    <span class="volume-liquid" id="volume-liquid">
+                      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    </span>
+                    <span class="glass-highlight" aria-hidden="true"></span>
+                    <span class="glass-base" aria-hidden="true"></span>
+                  </span>
+                  <span class="volume-vessel-label"><strong id="volume-fill-count">0×</strong><small id="volume-fill-label">330 ml can</small></span>
+                </button>
               </div>
-              <div class="poster-total"><strong id="stats-total">0</strong><span>total pours</span></div>
+
+              <div class="volume-mode-tabs" role="group" aria-label="Compare your total volume with familiar vessels">
+                <button data-volume-mode="can" type="button"><span>01</span><b>Can</b><small>330 ml</small></button>
+                <button data-volume-mode="six" type="button"><span>02</span><b>Six-pack</b><small>1.98 L</small></button>
+                <button class="is-active" data-volume-mode="crate" type="button"><span>03</span><b>Crate</b><small>7.92 L</small></button>
+                <button data-volume-mode="cooler" type="button"><span>04</span><b>Cooler</b><small>19 L</small></button>
+                <button data-volume-mode="bath" type="button"><span>05</span><b>Bath</b><small>150 L</small></button>
+              </div>
+
+              <div class="volume-readout">
+                <p id="volume-kicker">Measured as 24-can crates</p>
+                <strong id="volume-value">0×</strong>
+                <span id="volume-detail">One crate holds 7.92 litres.</span>
+                <p id="volume-caption">A direct proportion of your recorded millilitres.</p>
+              </div>
             </section>
 
-            <section class="metric-strip">
-              <article><span>Volume</span><strong id="stats-volume">0 L</strong><small>cold, sparkling pour</small></article>
+            <section class="metric-strip study-metrics">
+              <article><span>Total pours</span><strong id="stats-total">0</strong><small>individual servings</small></article>
+              <article><span>Volume</span><strong id="stats-volume">0 L</strong><small>cola poured</small></article>
               <article><span>Energy</span><strong id="stats-calories">0</strong><small>estimated kcal</small></article>
               <article><span>Zero share</span><strong id="stats-zero">0%</strong><small>of your choices</small></article>
               <article><span>With ice</span><strong id="stats-ice">0%</strong><small>of your pours</small></article>
             </section>
 
-            <section class="poster-grid">
-              <article class="poster-panel rhythm-panel">
-                <header><span>01</span><div><p class="eyebrow">Pour rhythm</p><h3>Month by month</h3></div></header>
-                <div class="monthly-chart" id="monthly-chart" aria-label="Monthly cola totals"></div>
+            <section class="study-grid">
+              <article class="study-panel rhythm-panel">
+                <header><span>01</span><div><p class="eyebrow">Pour rhythm</p><h3>Monthly cadence</h3></div></header>
+                <div class="monthly-chart" id="monthly-chart" aria-label="Interactive monthly cola totals"></div>
+                <div class="chart-story" id="rhythm-detail">Choose a month to reveal its character.</div>
               </article>
-              <article class="poster-panel brands-panel">
-                <header><span>02</span><div><p class="eyebrow">Leaderboard</p><h3>Your top labels</h3></div></header>
-                <div class="brand-ranking" id="brand-ranking"></div>
+
+              <article class="study-panel weave-panel">
+                <header><span>02</span><div><p class="eyebrow">Taste weave</p><h3>Your labels, woven</h3></div></header>
+                <div class="taste-weave" id="brand-ranking" aria-label="Interactive brand share textile"></div>
+                <div class="chart-story" id="weave-detail">Each colored band is a label. Width shows its share.</div>
               </article>
-              <article class="poster-panel mix-panel">
-                <header><span>03</span><div><p class="eyebrow">Format mix</p><h3>How it arrived</h3></div></header>
+
+              <article class="study-panel forms-panel">
+                <header><span>03</span><div><p class="eyebrow">Serving forms</p><h3>How it arrived</h3></div></header>
                 <div class="container-mix">
                   <div class="mix-ring" id="mix-ring"><span id="distinct-types">0</span><small>varieties</small></div>
                   <div class="mix-legend" id="mix-legend"></div>
                 </div>
               </article>
-              <article class="poster-panel signatures-panel">
-                <header><span>04</span><div><p class="eyebrow">Signatures</p><h3>The details that define you</h3></div></header>
+
+              <article class="study-panel balance-panel">
+                <header><span>04</span><div><p class="eyebrow">Sugar balance</p><h3>Two sides of your fridge</h3></div></header>
+                <div class="sugar-composition" id="sugar-composition">
+                  <div class="zero-block" id="zero-block"><small>Zero / Diet</small><strong id="balance-zero">0%</strong></div>
+                  <div class="sugar-block" id="sugar-block"><small>Caloric</small><strong id="balance-caloric">0%</strong></div>
+                  <span class="balance-line" id="balance-line"></span>
+                </div>
+                <div class="chart-story" id="balance-detail">Your recipe split appears here.</div>
+              </article>
+
+              <article class="study-panel records-panel">
+                <header><span>05</span><div><p class="eyebrow">Personal records</p><h3>The shape of your habit</h3></div></header>
+                <div class="record-grid">
+                  <div><small>Longest streak</small><strong id="longest-streak">0 days</strong></div>
+                  <div><small>Peak pour hour</small><strong id="peak-hour">—</strong></div>
+                  <div><small>First pour</small><strong id="first-pour">—</strong></div>
+                  <div><small>One-day record</small><strong id="day-record">—</strong></div>
+                </div>
+              </article>
+
+              <article class="study-panel signatures-panel">
+                <header><span>06</span><div><p class="eyebrow">Signatures</p><h3>The details that define you</h3></div></header>
                 <dl class="signature-list">
                   <div><dt>Go-to variety</dt><dd id="go-to-variety">—</dd></div>
                   <div><dt>Favorite format</dt><dd id="go-to-container">—</dd></div>
@@ -140,22 +203,8 @@
                 </dl>
               </article>
             </section>
-            <footer class="poster-footer"><p>Recorded, one pour at a time.</p><span>COLA / INDEX</span></footer>
+            <footer class="poster-footer study-footer"><p>Recorded, one pour at a time.</p><span>COLA / INDEX · ANNUAL POUR STUDY</span></footer>
           </div>
-
-          <section class="data-dock" aria-labelledby="data-title">
-            <div>
-              <p class="eyebrow">Your data stays with you</p>
-              <h2 id="data-title">Pocket-sized. Private. Portable.</h2>
-              <p>Everything is stored on this device. Keep a backup or move your archive to another browser whenever you like.</p>
-            </div>
-            <div class="data-actions">
-              <button id="export-json" type="button">Export backup</button>
-              <button id="export-csv" type="button">Export CSV</button>
-              <label class="import-label">Import backup<input id="import-json" type="file" accept="application/json" /></label>
-              <button id="clear-data" class="danger-link" type="button">Clear all data</button>
-            </div>
-          </section>
         </section>
       </main>
     </div>
@@ -230,6 +279,34 @@
             <button class="submit-entry" type="submit"><span>+</span><b id="submit-label">Log this pour</b></button>
           </footer>
         </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop settings-backdrop" id="settings-modal" hidden>
+      <section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <header class="settings-header">
+          <div><p class="eyebrow">COLA / INDEX</p><h2 id="settings-title">Settings</h2></div>
+          <button class="sheet-close" id="close-settings" type="button" aria-label="Close settings">×</button>
+        </header>
+        <div class="settings-body">
+          <section class="settings-intro"><span class="settings-lock">◎</span><div><h3>Local by design.</h3><p>Your pour history lives in this browser. Nothing is sent to an account or cloud service.</p></div></section>
+          <section class="settings-group">
+            <div class="settings-group-heading"><span>01</span><div><h3>Archive</h3><p>Backup, move, or study your data.</p></div></div>
+            <div class="settings-actions">
+              <button id="export-json" type="button"><span>↓</span><b>Export backup</b><small>Complete JSON archive</small></button>
+              <label class="settings-action"><span>↑</span><b>Import backup</b><small>Replace this device’s archive</small><input id="import-json" type="file" accept="application/json" /></label>
+              <button id="export-csv" type="button"><span>↗</span><b>Export CSV</b><small>Open in a spreadsheet</small></button>
+            </div>
+          </section>
+          <section class="settings-group">
+            <div class="settings-group-heading"><span>02</span><div><h3>About</h3><p>An offline-first Nordic cola diary.</p></div></div>
+            <div class="settings-facts"><span>Version 7</span><span>No account</span><span>No product tracking</span></div>
+          </section>
+          <section class="settings-danger">
+            <div><b>Reset the archive</b><p>Remove every saved pour from this browser.</p></div>
+            <button id="clear-data" type="button">Clear all data</button>
+          </section>
+        </div>
       </section>
     </div>
 

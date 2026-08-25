@@ -111,6 +111,13 @@ const ICE_LABELS = { none: "No ice", light: "Light ice", regular: "Regular ice",
 const ICE_FACTORS = { none: 1, light: .92, regular: .82, extra: .70 };
 const SEASON_MONTHS = { all: [0,1,2,3,4,5,6,7,8,9,10,11], winter: [11,0,1], spring: [2,3,4], summer: [5,6,7], autumn: [8,9,10] };
 const FORMAT_COLORS = ["#ee3a31", "#bad9ea", "#d5ee75", "#fbaf40", "#9b6cc0", "#5cc3a5", "#f181b1", "#d7d7d2", "#6574b8"];
+const VOLUME_REFERENCES = {
+  can: { name: "330 ml can", short: "standard cans", ml: 330, vessel: "can" },
+  six: { name: "six-pack", short: "six-packs", ml: 1980, vessel: "six" },
+  crate: { name: "24-can crate", short: "24-can crates", ml: 7920, vessel: "crate" },
+  cooler: { name: "19 L water cooler", short: "water coolers", ml: 19000, vessel: "cooler" },
+  bath: { name: "150 L bath", short: "150 L baths", ml: 150000, vessel: "bath" },
+};
 const ART_ACCENTS = {
   classic: "#fff4de", "classic-blue": "#f1f4ee", cane: "#f3cf71", "cane-blue": "#efcf55",
   zero: "#10151f", "zero-blue": "#10151f", diet: "#f1ede4", "diet-blue": "#dce4e8", night: "#f4cf58",
@@ -226,6 +233,7 @@ const state = {
   statsYear: new Date().getFullYear(), season: "all", container: "can", sizeMl: 330,
   sizeLabel: "330 ml", fountainProfile: "burger-king-us", ice: "none", toastTimer: null,
   brand: "Coca-Cola", variety: "Original Taste · Japan", flowStep: 1,
+  volumeMode: "crate", activeMonth: null, activeBrand: "", fizzTimer: null,
 };
 
 function saveStore() {
@@ -283,10 +291,14 @@ function renderCalendar() {
     day.className = `calendar-day${date.getMonth() !== month ? " is-outside" : ""}${key === today ? " is-today" : ""}${key === selected ? " is-selected" : ""}`;
     day.dataset.date = key;
     day.setAttribute("aria-label", `${date.toLocaleDateString("en", { month: "long", day: "numeric" })}, ${pours.length} ${pours.length === 1 ? "cola" : "colas"}`);
-    const packshots = pours.slice(0, 4).map((entry, packIndex) => `<span class="product-pack" style="--pack-index:${packIndex}">${artMarkup(entry.brand, entry.variety, `mini-vessel ${byContainer(entry.container).id}`)}</span>`).join("");
-    const more = pours.length > 4 ? `<span class="pour-count">+${pours.length - 4}</span>` : "";
-    const kcal = pours.reduce((sum, entry) => sum + Number(entry.calories || 0), 0);
-    day.innerHTML = `<span class="day-number">${date.getDate()}</span>${pours.length ? `<span class="day-kcal">${formatNumber(kcal)} kcal</span>` : ""}<span class="calendar-shelf">${packshots}${more}</span>`;
+    if (pours.length) {
+      const featured = pours[pours.length - 1];
+      day.classList.add("has-pour");
+      day.title = `${featured.brand} · ${featured.variety}${pours.length > 1 ? ` and ${pours.length - 1} more` : ""}`;
+      day.innerHTML = `<span class="calendar-feature">${artMarkup(featured.brand, featured.variety, `calendar-vessel ${byContainer(featured.container).id}`)}</span>${pours.length > 1 ? `<span class="pour-count">+${pours.length - 1}</span>` : ""}`;
+    } else {
+      day.innerHTML = `<span class="day-number">${date.getDate()}</span>`;
+    }
     day.addEventListener("click", () => selectDate(date));
     grid.appendChild(day);
   }
@@ -501,6 +513,17 @@ function closeEntry() {
   document.body.classList.remove("modal-open");
 }
 
+function openSettings() {
+  document.querySelector("#settings-modal").hidden = false;
+  document.body.classList.add("modal-open");
+  setTimeout(() => document.querySelector("#close-settings").focus(), 40);
+}
+
+function closeSettings() {
+  document.querySelector("#settings-modal").hidden = true;
+  document.body.classList.remove("modal-open");
+}
+
 function submitEntry(event) {
   event.preventDefault();
   const product = selectedProduct();
@@ -544,10 +567,24 @@ function buildStats(entries) {
   const zeroCount = entries.filter((entry) => Number(entry.calories || 0) === 0).length;
   const icedCount = entries.filter((entry) => entry.ice && entry.ice !== "none").length;
   const favorite = topKey(brandCounts);
+  const sortedDays = Object.keys(dateCounts).sort();
+  let longestStreak = 0;
+  let currentStreak = 0;
+  let previousOrdinal = null;
+  sortedDays.forEach((key) => {
+    const [year, month, day] = key.split("-").map(Number);
+    const ordinal = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+    currentStreak = previousOrdinal !== null && ordinal === previousOrdinal + 1 ? currentStreak + 1 : 1;
+    longestStreak = Math.max(longestStreak, currentStreak);
+    previousOrdinal = ordinal;
+  });
+  const hourCounts = countBy(entries.filter((entry) => entry.time), (entry) => String(entry.time).slice(0, 2));
+  const peakHour = topKey(hourCounts);
+  const firstEntry = [...entries].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))[0] || null;
   return {
     total: entries.length, totalMl, totalCalories, zeroCount, icedCount, favorite,
     brandCounts, varietyCounts, containerCounts, sizeCounts, dateCounts, monthly,
-    favoriteCount: brandCounts[favorite] || 0,
+    favoriteCount: brandCounts[favorite] || 0, longestStreak, peakHour, firstEntry,
   };
 }
 
@@ -569,6 +606,56 @@ function stepStatsYear(direction) {
   renderStats();
 }
 
+function formatStudyNumber(value) {
+  if (!Number.isFinite(value) || value === 0) return "0";
+  if (Math.abs(value) >= 100) return formatNumber(Math.round(value));
+  if (Math.abs(value) >= 10) return value.toFixed(1);
+  if (Math.abs(value) >= .01) return value.toFixed(2);
+  return value.toExponential(2);
+}
+
+function renderVolumeStudy(stats) {
+  const reference = VOLUME_REFERENCES[state.volumeMode] || VOLUME_REFERENCES.crate;
+  const ratio = stats.totalMl / reference.ml;
+  const whole = Math.floor(ratio);
+  const remainder = ratio - whole;
+  const fillPercent = !stats.totalMl ? 0 : remainder < .002 && whole ? 100 : Math.max(2, remainder * 100);
+  const oneName = reference.name;
+  const pluralName = reference.short;
+
+  document.querySelector("#volume-kicker").textContent = `Measured as ${pluralName}`;
+  document.querySelector("#volume-value").textContent = `${formatStudyNumber(ratio)}×`;
+  document.querySelector("#volume-detail").textContent = `One ${oneName} holds ${reference.ml < 1000 ? `${reference.ml} ml` : `${formatStudyNumber(reference.ml / 1000)} litres`}.`;
+  document.querySelector("#volume-caption").textContent = stats.totalMl
+    ? ratio < 1
+      ? `${Math.round(ratio * 100)}% of one ${oneName}. The liquid is your actual progress.`
+      : `${formatNumber(whole)} complete ${whole === 1 ? oneName : pluralName}${remainder >= .002 ? `, plus ${Math.round(remainder * 100)}% of the next.` : "."}`
+    : "Your first pour will begin filling the vessel.";
+  document.querySelector("#volume-fill-count").textContent = `${formatStudyNumber(ratio)}×`;
+  document.querySelector("#volume-fill-label").textContent = oneName;
+  document.querySelector("#volume-vessel").className = `volume-vessel ${reference.vessel}`;
+  document.querySelector("#volume-liquid").style.height = `${Math.min(100, fillPercent)}%`;
+  document.querySelectorAll(".volume-mode-tabs button").forEach((button) => button.classList.toggle("is-active", button.dataset.volumeMode === state.volumeMode));
+}
+
+function renderRhythmStory(entries, monthIndex) {
+  const monthEntries = entries.filter((entry) => dateFromKey(entry.date).getMonth() === monthIndex);
+  const monthName = new Date(Number(state.statsYear), monthIndex, 1).toLocaleDateString("en", { month: "long" });
+  const litres = monthEntries.reduce((sum, entry) => sum + Number(entry.sizeMl || 0), 0) / 1000;
+  const favorite = topKey(countBy(monthEntries, (entry) => entry.brand));
+  document.querySelector("#rhythm-detail").innerHTML = monthEntries.length
+    ? `<b>${monthName}</b><span>${monthEntries.length} pours · ${litres.toFixed(1)} L · ${escapeHTML(favorite)} led the month.</span>`
+    : `<b>${monthName}</b><span>A quiet month. No pours recorded.</span>`;
+  document.querySelectorAll("#monthly-chart .month-bar-wrap").forEach((button) => button.classList.toggle("is-active", Number(button.dataset.month) === monthIndex));
+}
+
+function renderWeaveStory(name, count, total) {
+  document.querySelector("#weave-detail").innerHTML = name
+    ? `<b>${escapeHTML(name)}</b><span>${count} ${count === 1 ? "pour" : "pours"} · ${total ? Math.round(count / total * 100) : 0}% of this study.</span>`
+    : "Each colored band is a label. Width shows its share.";
+  document.querySelectorAll("#brand-ranking .weave-band").forEach((button) => button.classList.toggle("is-active", button.dataset.brand === name));
+}
+
 function renderStats() {
   populateYears();
   const entries = filteredEntries();
@@ -583,19 +670,36 @@ function renderStats() {
   document.querySelector("#stats-ice").textContent = `${stats.total ? Math.round(stats.icedCount / stats.total * 100) : 0}%`;
   document.querySelector("#favorite-brand").textContent = stats.total ? stats.favorite : "No pours";
   document.querySelector("#favorite-scope").textContent = state.season === "all" ? "the year" : state.season;
-  document.querySelector("#favorite-detail").textContent = stats.total ? `${stats.favoriteCount} of ${stats.total} pours — ${Math.round(stats.favoriteCount / stats.total * 100)}% of your ${state.season === "all" ? "year" : state.season}.` : "Log your first cola to begin the report.";
+  document.querySelector("#favorite-detail").textContent = stats.total ? `${stats.favoriteCount} of ${stats.total} pours — ${Math.round(stats.favoriteCount / stats.total * 100)}% of your ${state.season === "all" ? "year" : state.season}.` : "Log your first cola to begin the study.";
   document.querySelector("#distinct-types").textContent = Object.keys(stats.varietyCounts).length;
+  renderVolumeStudy(stats);
 
   const maxMonth = Math.max(...stats.monthly, 1);
   const monthNames = ["J","F","M","A","M","J","J","A","S","O","N","D"];
-  document.querySelector("#monthly-chart").innerHTML = stats.monthly.map((count, index) => `<div class="month-bar-wrap"><div class="month-bar" style="height:${Math.max(count ? 8 : 2, count / maxMonth * 100)}%">${count ? `<b>${count}</b>` : ""}</div><small>${monthNames[index]}</small></div>`).join("");
+  const seasonMonths = SEASON_MONTHS[state.season];
+  const busiestSeasonMonth = seasonMonths.reduce((best, month) => stats.monthly[month] > stats.monthly[best] ? month : best, seasonMonths[0]);
+  const activeMonth = state.activeMonth === null || !seasonMonths.includes(state.activeMonth) ? busiestSeasonMonth : state.activeMonth;
+  state.activeMonth = activeMonth;
+  document.querySelector("#monthly-chart").innerHTML = stats.monthly.map((count, index) => `<button class="month-bar-wrap${index === activeMonth ? " is-active" : ""}" data-month="${index}" type="button" aria-label="${new Date(2000, index, 1).toLocaleDateString("en", { month: "long" })}: ${count} pours"><span class="month-bar" style="height:${Math.max(count ? 8 : 2, count / maxMonth * 100)}%">${count ? `<b>${count}</b>` : ""}</span><small>${monthNames[index]}</small></button>`).join("");
+  document.querySelectorAll("#monthly-chart .month-bar-wrap").forEach((button) => button.addEventListener("click", () => {
+    state.activeMonth = Number(button.dataset.month);
+    renderRhythmStory(entries, state.activeMonth);
+  }));
+  renderRhythmStory(entries, activeMonth);
 
-  const brands = Object.entries(stats.brandCounts).sort((a,b) => b[1] - a[1]).slice(0, 5);
-  const maxBrand = brands[0]?.[1] || 1;
+  const brands = Object.entries(stats.brandCounts).sort((a,b) => b[1] - a[1]).slice(0, 7);
   document.querySelector("#brand-ranking").innerHTML = brands.length ? brands.map(([name, count]) => {
     const brand = byName(name);
-    return `<div class="ranking-row"><span>${escapeHTML(name)}</span><div class="ranking-track"><div class="ranking-fill" style="width:${count / maxBrand * 100}%;--brand-color:${brand.color}"></div></div><b>${count}</b></div>`;
-  }).join("") : `<p class="empty-ranking">No rankings yet.</p>`;
+    const share = stats.total ? count / stats.total * 100 : 0;
+    return `<button class="weave-band${name === state.activeBrand ? " is-active" : ""}" data-brand="${escapeHTML(name)}" data-count="${count}" type="button" style="--share:${share};--brand-color:${brand.color};--brand-ink:${brand.ink}"><i>${escapeHTML(brandMark(name))}</i><span>${escapeHTML(shortBrand(name))}</span><b>${count}</b></button>`;
+  }).join("") : `<p class="empty-ranking">Your first label will begin the weave.</p>`;
+  document.querySelectorAll("#brand-ranking .weave-band").forEach((button) => button.addEventListener("click", () => {
+    state.activeBrand = button.dataset.brand;
+    renderWeaveStory(state.activeBrand, Number(button.dataset.count), stats.total);
+  }));
+  const initialBrand = brands.some(([name]) => name === state.activeBrand) ? state.activeBrand : brands[0]?.[0] || "";
+  state.activeBrand = initialBrand;
+  renderWeaveStory(initialBrand, stats.brandCounts[initialBrand] || 0, stats.total);
 
   const containers = Object.entries(stats.containerCounts).sort((a,b) => b[1] - a[1]);
   let cursor = 0;
@@ -603,11 +707,26 @@ function renderStats() {
   document.querySelector("#mix-ring").style.background = segments.length ? `conic-gradient(${segments.join(",")})` : "#29313c";
   document.querySelector("#mix-legend").innerHTML = containers.length ? containers.slice(0, 6).map(([name, count], index) => `<div class="mix-legend-row" style="--legend-color:${FORMAT_COLORS[index % FORMAT_COLORS.length]}"><i></i><span>${name}</span><b>${Math.round(count / stats.total * 100)}%</b></div>`).join("") : `<div class="mix-legend-row"><span>No formats yet.</span></div>`;
 
+  const zeroShare = stats.total ? Math.round(stats.zeroCount / stats.total * 100) : 0;
+  const caloricShare = stats.total ? 100 - zeroShare : 0;
+  document.querySelector("#balance-zero").textContent = `${zeroShare}%`;
+  document.querySelector("#balance-caloric").textContent = `${caloricShare}%`;
+  document.querySelector("#zero-block").style.flexBasis = `${stats.total ? zeroShare : 50}%`;
+  document.querySelector("#sugar-block").style.flexBasis = `${stats.total ? caloricShare : 50}%`;
+  document.querySelector("#balance-line").style.left = `${zeroShare}%`;
+  document.querySelector("#balance-detail").innerHTML = stats.total
+    ? `<b>${zeroShare >= caloricShare ? "Zero-led" : "Caloric-led"}</b><span>${stats.zeroCount} zero-calorie and ${stats.total - stats.zeroCount} caloric pours.</span>`
+    : "Your recipe split appears here.";
+
   document.querySelector("#go-to-variety").textContent = topKey(stats.varietyCounts);
   document.querySelector("#go-to-container").textContent = topKey(stats.containerCounts);
   document.querySelector("#go-to-size").textContent = topKey(stats.sizeCounts);
   const busy = topKey(stats.dateCounts);
   document.querySelector("#busiest-day").textContent = busy === "—" ? "—" : `${dateFromKey(busy).toLocaleDateString("en", { month: "short", day: "numeric" })} · ${stats.dateCounts[busy]} ${stats.dateCounts[busy] === 1 ? "pour" : "pours"}`;
+  document.querySelector("#longest-streak").textContent = `${stats.longestStreak} ${stats.longestStreak === 1 ? "day" : "days"}`;
+  document.querySelector("#peak-hour").textContent = stats.peakHour === "—" ? "—" : new Date(2000, 0, 1, Number(stats.peakHour)).toLocaleTimeString("en", { hour: "numeric" });
+  document.querySelector("#first-pour").textContent = stats.firstEntry ? dateFromKey(stats.firstEntry.date).toLocaleDateString("en", { month: "short", day: "numeric" }) : "—";
+  document.querySelector("#day-record").textContent = busy === "—" ? "—" : `${stats.dateCounts[busy]} ${stats.dateCounts[busy] === 1 ? "pour" : "pours"}`;
 }
 
 function switchView(view) {
@@ -677,54 +796,87 @@ function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
 function downloadPoster() {
   const entries = filteredEntries();
   const stats = buildStats(entries);
+  const reference = VOLUME_REFERENCES[state.volumeMode] || VOLUME_REFERENCES.crate;
+  const ratio = stats.totalMl / reference.ml;
+  const remainder = ratio - Math.floor(ratio);
+  const fillRatio = !stats.totalMl ? 0 : remainder < .002 && ratio >= 1 ? 1 : remainder;
   const canvas = document.createElement("canvas");
   canvas.width = 1400; canvas.height = 1800;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#10151f"; ctx.fillRect(0, 0, 1400, 1800);
+  ctx.fillStyle = "#f4f1ea"; ctx.fillRect(0, 0, 1400, 1800);
   ctx.fillStyle = "#ee3a31"; ctx.fillRect(0, 0, 1400, 720);
-  ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.font = "800 22px Arial"; ctx.letterSpacing = "4px"; ctx.fillText("COLA / INDEX · PERSONAL POUR REPORT", 80, 90);
-  ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(1180, 120, 82, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = "#ffffff"; ctx.font = "800 44px Arial"; ctx.textAlign = "center"; ctx.fillText(String(state.statsYear), 1180, 128); ctx.font = "700 13px Arial"; ctx.fillText(state.season.toUpperCase(), 1180, 154); ctx.textAlign = "left";
-  ctx.fillStyle = "#10151f"; ctx.font = "900 118px Arial";
-  let titleY = wrapCanvasText(ctx, stats.total ? stats.favorite : "NO POURS", 80, 255, 1040, 112, 2);
-  ctx.fillStyle = "#ffffff"; ctx.fillText("RULED", 80, titleY + 8); ctx.fillText(state.season === "all" ? "THE YEAR." : `${state.season.toUpperCase()}.`, 80, titleY + 118);
-  ctx.font = "700 24px Arial"; ctx.fillText(stats.total ? `${stats.favoriteCount} OF ${stats.total} POURS · ${Math.round(stats.favoriteCount / stats.total * 100)}% OF THIS EDITION` : "LOG YOUR FIRST COLA TO BEGIN THE REPORT", 82, 650);
+  ctx.fillStyle = "#d5ee75"; ctx.fillRect(0, 0, 34, 720);
+  ctx.fillStyle = "#bad9ea"; ctx.beginPath(); ctx.arc(1180, 80, 310, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#f4f1ea"; ctx.fillRect(80, 45, 470, 4);
+  ctx.fillStyle = "#10151f"; ctx.font = "800 22px Arial"; ctx.fillText("COLA / INDEX · ANNUAL POUR STUDY", 80, 95);
+  ctx.textAlign = "right"; ctx.font = "900 54px Arial"; ctx.fillText(String(state.statsYear), 1320, 96); ctx.font = "700 14px Arial"; ctx.fillText(state.season.toUpperCase(), 1320, 124); ctx.textAlign = "left";
+  ctx.fillStyle = "#10151f"; ctx.font = "900 112px Arial";
+  let titleY = wrapCanvasText(ctx, stats.total ? stats.favorite : "NO POURS", 80, 235, 730, 104, 2);
+  ctx.fillStyle = "#f4f1ea"; ctx.fillText("DEFINED", 80, titleY + 5); ctx.fillText(state.season === "all" ? "THE YEAR." : `${state.season.toUpperCase()}.`, 80, titleY + 115);
+  ctx.font = "700 23px Arial"; ctx.fillText(stats.total ? `${stats.favoriteCount} OF ${stats.total} POURS · ${Math.round(stats.favoriteCount / stats.total * 100)}% OF THIS STUDY` : "LOG YOUR FIRST COLA TO BEGIN THE STUDY", 82, 645);
+
+  const vesselX = 970, vesselY = 190, vesselW = 255, vesselH = 400;
+  const drawPosterVessel = () => {
+    ctx.beginPath();
+    ctx.moveTo(vesselX + vesselW * .24, vesselY + 8);
+    ctx.bezierCurveTo(vesselX + vesselW * .48, vesselY - 18, vesselX + vesselW * .83, vesselY + 8, vesselX + vesselW * .91, vesselY + vesselH * .19);
+    ctx.bezierCurveTo(vesselX + vesselW * 1.02, vesselY + vesselH * .39, vesselX + vesselW * .9, vesselY + vesselH * .76, vesselX + vesselW * .73, vesselY + vesselH * .94);
+    ctx.bezierCurveTo(vesselX + vesselW * .58, vesselY + vesselH * 1.06, vesselX + vesselW * .22, vesselY + vesselH, vesselX + vesselW * .12, vesselY + vesselH * .78);
+    ctx.bezierCurveTo(vesselX - vesselW * .02, vesselY + vesselH * .52, vesselX + vesselW * .02, vesselY + vesselH * .17, vesselX + vesselW * .24, vesselY + 8);
+    ctx.closePath();
+  };
+  ctx.save(); ctx.shadowColor = "rgba(16,21,31,.30)"; ctx.shadowBlur = 38; ctx.shadowOffsetY = 28; drawPosterVessel(); ctx.fillStyle = "rgba(184,217,231,.5)"; ctx.fill(); ctx.restore();
+  ctx.save();
+  drawPosterVessel(); ctx.clip();
+  const glass = ctx.createLinearGradient(vesselX, vesselY, vesselX + vesselW, vesselY + vesselH); glass.addColorStop(0,"rgba(255,255,255,.78)"); glass.addColorStop(.27,"rgba(186,217,234,.26)"); glass.addColorStop(.63,"rgba(255,255,255,.5)"); glass.addColorStop(1,"rgba(78,120,138,.28)"); ctx.fillStyle = glass; ctx.fillRect(vesselX - 20, vesselY - 20, vesselW + 40, vesselH + 40);
+  const liquidY = vesselY + vesselH * (1 - fillRatio);
+  const cola = ctx.createLinearGradient(vesselX,liquidY,vesselX + vesselW,vesselY + vesselH); cola.addColorStop(0,"#2b1511"); cola.addColorStop(.38,"#783923"); cola.addColorStop(.7,"#3a1913"); cola.addColorStop(1,"#160c0b"); ctx.fillStyle = cola; ctx.fillRect(vesselX - 20, liquidY, vesselW + 40, vesselH * fillRatio + 30);
+  ctx.fillStyle = "rgba(232,193,133,.78)"; ctx.beginPath(); ctx.ellipse(vesselX + vesselW * .52, liquidY, vesselW * .48, 13, -.04, 0, Math.PI * 2); ctx.fill();
+  for (let index = 0; index < 18; index += 1) {
+    const x = vesselX + 20 + (index * 47) % (vesselW - 40);
+    const y = liquidY + 16 + (index * 79) % Math.max(18, vesselY + vesselH - liquidY - 28);
+    const bubble = ctx.createRadialGradient(x - 2,y - 2,1,x,y,4 + index % 5); bubble.addColorStop(0,"rgba(255,255,255,.92)"); bubble.addColorStop(.25,"rgba(255,245,220,.18)"); bubble.addColorStop(.8,"rgba(255,255,255,.48)"); bubble.addColorStop(1,"rgba(255,255,255,0)"); ctx.fillStyle = bubble; ctx.beginPath(); ctx.arc(x, y, 4 + index % 5, 0, Math.PI * 2); ctx.fill();
+  }
+  const sheen = ctx.createLinearGradient(vesselX + 20,vesselY,vesselX + 95,vesselY); sheen.addColorStop(0,"rgba(255,255,255,0)"); sheen.addColorStop(.5,"rgba(255,255,255,.82)"); sheen.addColorStop(1,"rgba(255,255,255,0)"); ctx.fillStyle = sheen; ctx.save(); ctx.translate(vesselX + 58,vesselY + 185); ctx.rotate(.12); ctx.fillRect(-28,-155,56,315); ctx.restore();
+  ctx.restore();
+  ctx.fillStyle = "#10151f"; ctx.font = "900 50px Arial"; ctx.textAlign = "center"; ctx.fillText(`${formatStudyNumber(ratio)}×`, vesselX + vesselW / 2, 660); ctx.font = "700 15px Arial"; ctx.fillText(reference.name.toUpperCase(), vesselX + vesselW / 2, 690); ctx.textAlign = "left";
 
   const metricY = 720; const metricW = 350;
   const metrics = [["TOTAL POURS", stats.total], ["VOLUME", `${(stats.totalMl/1000).toFixed(1)} L`], ["EST. ENERGY", `${formatNumber(stats.totalCalories)} KCAL`], ["ZERO SHARE", `${stats.total ? Math.round(stats.zeroCount/stats.total*100) : 0}%`]];
   metrics.forEach(([label, value], index) => {
-    const x = index * metricW; ctx.strokeStyle = "#39414c"; ctx.strokeRect(x, metricY, metricW, 225);
-    ctx.fillStyle = "#9ba4ae"; ctx.font = "700 16px Arial"; ctx.fillText(label, x + 40, metricY + 52);
-    ctx.fillStyle = "#ffffff"; ctx.font = "900 48px Arial"; ctx.fillText(String(value), x + 40, metricY + 150);
+    const x = index * metricW; ctx.strokeStyle = "#c9c3b7"; ctx.strokeRect(x, metricY, metricW, 225);
+    ctx.fillStyle = "#6d726f"; ctx.font = "700 16px Arial"; ctx.fillText(label, x + 40, metricY + 52);
+    ctx.fillStyle = "#10151f"; ctx.font = "900 48px Arial"; ctx.fillText(String(value), x + 40, metricY + 150);
   });
 
-  ctx.fillStyle = "#ffffff"; ctx.font = "900 32px Arial"; ctx.fillText("POUR RHYTHM", 80, 1025);
-  ctx.fillStyle = "#8d96a1"; ctx.font = "700 14px Arial"; ctx.fillText("MONTH BY MONTH", 80, 1055);
+  ctx.fillStyle = "#10151f"; ctx.font = "900 32px Arial"; ctx.fillText("POUR RHYTHM", 80, 1025);
+  ctx.fillStyle = "#6d726f"; ctx.font = "700 14px Arial"; ctx.fillText("MONTH BY MONTH", 80, 1055);
   const chartX = 80, chartY = 1120, chartW = 760, chartH = 330, gap = 13;
   const barW = (chartW - gap * 11) / 12; const maxMonth = Math.max(...stats.monthly, 1);
   const monthNames = ["J","F","M","A","M","J","J","A","S","O","N","D"];
   stats.monthly.forEach((count, index) => {
     const h = Math.max(4, count / maxMonth * chartH); const x = chartX + index * (barW + gap);
     ctx.fillStyle = "#ee3a31"; ctx.fillRect(x, chartY + chartH - h, barW, h);
-    ctx.fillStyle = "#9ba4ae"; ctx.font = "700 14px Arial"; ctx.textAlign = "center"; ctx.fillText(monthNames[index], x + barW/2, chartY + chartH + 30);
-    if (count) { ctx.fillStyle = "#ffffff"; ctx.fillText(String(count), x + barW/2, chartY + chartH - h - 12); }
+    ctx.fillStyle = "#6d726f"; ctx.font = "700 14px Arial"; ctx.textAlign = "center"; ctx.fillText(monthNames[index], x + barW/2, chartY + chartH + 30);
+    if (count) { ctx.fillStyle = "#10151f"; ctx.fillText(String(count), x + barW/2, chartY + chartH - h - 12); }
   });
   ctx.textAlign = "left";
 
-  ctx.fillStyle = "#ffffff"; ctx.font = "900 32px Arial"; ctx.fillText("TOP LABELS", 910, 1025);
-  ctx.fillStyle = "#8d96a1"; ctx.font = "700 14px Arial"; ctx.fillText("YOUR LEADERBOARD", 910, 1055);
+  ctx.fillStyle = "#10151f"; ctx.font = "900 32px Arial"; ctx.fillText("TASTE WEAVE", 910, 1025);
+  ctx.fillStyle = "#6d726f"; ctx.font = "700 14px Arial"; ctx.fillText("LABEL SHARE", 910, 1055);
   const topBrands = Object.entries(stats.brandCounts).sort((a,b) => b[1]-a[1]).slice(0,5); const maxBrand = topBrands[0]?.[1] || 1;
   topBrands.forEach(([name,count], index) => {
-    const y = 1120 + index * 70; ctx.fillStyle = "#ffffff"; ctx.font = "700 18px Arial"; ctx.fillText(name.slice(0,26), 910, y);
-    ctx.fillStyle = "#2d3540"; ctx.fillRect(910, y + 15, 370, 12); ctx.fillStyle = byName(name).color; ctx.fillRect(910, y + 15, 370 * count/maxBrand, 12);
-    ctx.fillStyle = "#ffffff"; ctx.font = "800 18px Arial"; ctx.fillText(String(count), 1300, y + 24);
+    const y = 1120 + index * 70; ctx.fillStyle = "#10151f"; ctx.font = "700 18px Arial"; ctx.fillText(name.slice(0,26), 910, y);
+    ctx.fillStyle = "#ded8cd"; ctx.fillRect(910, y + 15, 370, 22); ctx.fillStyle = byName(name).color; ctx.fillRect(910, y + 15, 370 * count/maxBrand, 22);
+    ctx.fillStyle = "#10151f"; ctx.font = "800 18px Arial"; ctx.fillText(String(count), 1300, y + 31);
   });
 
   ctx.fillStyle = "#bad9ea"; ctx.fillRect(0, 1560, 1400, 240);
+  ctx.fillStyle = "#d5ee75"; ctx.fillRect(1010, 1560, 390, 240);
   ctx.fillStyle = "#10151f"; ctx.font = "900 34px Arial"; ctx.fillText("SIGNATURES", 80, 1630);
   ctx.font = "700 17px Arial"; ctx.fillText(`GO-TO: ${topKey(stats.varietyCounts)}`, 80, 1685); ctx.fillText(`FORMAT: ${topKey(stats.containerCounts)}`, 80, 1725);
-  ctx.textAlign = "right"; ctx.font = "900 30px Arial"; ctx.fillText("COLA / INDEX", 1320, 1710); ctx.textAlign = "left";
-  canvas.toBlob((blob) => { if (!blob) return; const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = `cola-index-pour-report-${state.statsYear}-${state.season}.png`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast("Your poster is ready."); }, "image/png");
+  ctx.textAlign = "right"; ctx.font = "900 28px Arial"; ctx.fillText("ANNUAL POUR STUDY", 1320, 1695); ctx.font = "700 14px Arial"; ctx.fillText("COLA / INDEX", 1320, 1725); ctx.textAlign = "left";
+  canvas.toBlob((blob) => { if (!blob) return; const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = `cola-index-pour-study-${state.statsYear}-${state.season}.png`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast("Your Annual Pour Study is ready."); }, "image/png");
 }
 
 function renderAll() {
@@ -737,9 +889,16 @@ document.querySelector("#next-month").addEventListener("click", () => { state.cu
 document.querySelector("#today-button").addEventListener("click", () => selectDate(new Date()));
 document.querySelector("#open-entry").addEventListener("click", openEntry);
 document.querySelector("#add-selected-day").addEventListener("click", openEntry);
+document.querySelector("#open-settings").addEventListener("click", openSettings);
 document.querySelector("#close-entry").addEventListener("click", closeEntry);
+document.querySelector("#close-settings").addEventListener("click", closeSettings);
 document.querySelector("#entry-modal").addEventListener("click", (event) => { if (event.target.id === "entry-modal") closeEntry(); });
-document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !document.querySelector("#entry-modal").hidden) closeEntry(); });
+document.querySelector("#settings-modal").addEventListener("click", (event) => { if (event.target.id === "settings-modal") closeSettings(); });
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (!document.querySelector("#entry-modal").hidden) closeEntry();
+  if (!document.querySelector("#settings-modal").hidden) closeSettings();
+});
 document.querySelector("#entry-custom-name").addEventListener("input", updateEstimate);
 document.querySelector("#entry-custom-size").addEventListener("input", updateEstimate);
 document.querySelectorAll("#ice-options button").forEach((button) => button.addEventListener("click", () => {
@@ -753,6 +912,17 @@ document.querySelector("#quantity-up").addEventListener("click", () => { const i
 document.querySelector("#entry-form").addEventListener("submit", submitEntry);
 document.querySelector("#stats-year-down").addEventListener("click", () => stepStatsYear(1));
 document.querySelector("#stats-year-up").addEventListener("click", () => stepStatsYear(-1));
+document.querySelectorAll(".volume-mode-tabs button").forEach((button) => button.addEventListener("click", () => {
+  state.volumeMode = button.dataset.volumeMode;
+  renderVolumeStudy(buildStats(filteredEntries()));
+}));
+document.querySelector("#volume-installation").addEventListener("click", () => {
+  const installation = document.querySelector("#volume-installation");
+  installation.classList.remove("is-agitated");
+  requestAnimationFrame(() => installation.classList.add("is-agitated"));
+  clearTimeout(state.fizzTimer);
+  state.fizzTimer = setTimeout(() => installation.classList.remove("is-agitated"), 1300);
+});
 document.querySelectorAll(".season-tab").forEach((button) => button.addEventListener("click", () => {
   state.season = button.dataset.season;
   document.querySelectorAll(".season-tab").forEach((item) => item.classList.toggle("is-active", item === button));

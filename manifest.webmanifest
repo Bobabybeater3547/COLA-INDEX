@@ -1,7 +1,7 @@
 {
   "name": "COLA / INDEX",
   "short_name": "COLA INDEX",
-  "description": "A personal cola diary and yearly pour report.",
+  "description": "A personal cola diary with an interactive Nordic Annual Pour Study.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f4f1ea",

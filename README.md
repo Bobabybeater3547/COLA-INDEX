@@ -1,6 +1,6 @@
 # COLA / INDEX
 
-A private, device-local cola diary with an illustrated multi-entry calendar, a fast guided logging flow, editable calorie estimates, restaurant fountain profiles, seasonal statistics, and a downloadable annual Pour Report poster.
+A private, device-local cola diary with an illustrated multi-entry calendar, a fast guided logging flow, editable calorie estimates, restaurant fountain profiles, and an interactive Nordic Annual Pour Study.
 
 ## Publish with GitHub Pages
 
@@ -18,6 +18,12 @@ Logging is selection-only: choose a brand, expression, format, size, and ice lev
 
 The package illustrations are original CSS artwork made for COLA / INDEX. They borrow color and product cues from the real shelf without embedding manufacturer photos, which keeps every can, bottle, mini, and fountain cup inside one Nordic visual system.
 
+## Calendar and Annual Pour Study
+
+A logged calendar day is represented by one featured pour, following the visual economy of Daily Brew. When a day has more entries, a small `+N` badge preserves the count without crowding the cell; the full list remains in the day drawer.
+
+The Yearbook turns your actual volume and habits into an interactive annual artwork. Compare the total with familiar vessels, explore monthly rhythm and a woven map of label share, study serving forms, or see the balance between zero-calorie and caloric pours. Personal records include the longest streak, peak pour hour, first pour, and busiest day. **Save poster** creates a shareable PNG snapshot in the same Nordic visual language.
+
 ## Product and calorie data
 
 The curated catalogue distinguishes Zero Sugar from Diet/Light because manufacturers describe them as different recipes and taste profiles. It also includes functional and fiber colas such as Coca-Cola Plus, Pepsi Special Zero, Pepsi Prebiotic Cola, and Kirin Mets Cola.
@@ -26,6 +32,6 @@ Calories are useful estimates, not medical or package-label data. Values remain 
 
 ## Your data
 
-Entries are stored only in the browser on the device where you log them. Use **Yearbook → Export backup** for a portable JSON copy or **Export CSV** for a spreadsheet. Clearing browser site data also clears the archive unless you exported a backup first.
+Entries are stored only in the browser on the device where you log them. Open the gear-shaped **Settings** control for a portable JSON backup, CSV export, import, or archive reset. Clearing browser site data also clears the archive unless you exported a backup first.
 
 See `DATA-SOURCES.md` for the official product, nutrition, recipe, fiber, and fountain-size references used to curate the app.
