@@ -112,11 +112,11 @@ const ICE_FACTORS = { none: 1, light: .92, regular: .82, extra: .70 };
 const SEASON_MONTHS = { all: [0,1,2,3,4,5,6,7,8,9,10,11], winter: [11,0,1], spring: [2,3,4], summer: [5,6,7], autumn: [8,9,10] };
 const FORMAT_COLORS = ["#ee3a31", "#bad9ea", "#d5ee75", "#fbaf40", "#9b6cc0", "#5cc3a5", "#f181b1", "#d7d7d2", "#6574b8"];
 const VOLUME_REFERENCES = {
-  can: { name: "330 ml can", short: "standard cans", ml: 330, vessel: "can" },
-  six: { name: "six-pack", short: "six-packs", ml: 1980, vessel: "six" },
-  crate: { name: "24-can crate", short: "24-can crates", ml: 7920, vessel: "crate" },
-  cooler: { name: "19 L water cooler", short: "water coolers", ml: 19000, vessel: "cooler" },
-  bath: { name: "150 L bath", short: "150 L baths", ml: 150000, vessel: "bath" },
+  can: { name: "330 ml can", short: "standard cans", ml: 330 },
+  six: { name: "six-pack", short: "six-packs", ml: 1980 },
+  crate: { name: "24-can crate", short: "24-can crates", ml: 7920 },
+  cooler: { name: "19 L water cooler", short: "water coolers", ml: 19000 },
+  bath: { name: "150 L bath", short: "150 L baths", ml: 150000 },
 };
 const ART_ACCENTS = {
   classic: "#fff4de", "classic-blue": "#f1f4ee", cane: "#f3cf71", "cane-blue": "#efcf55",
@@ -233,7 +233,7 @@ const state = {
   statsYear: new Date().getFullYear(), season: "all", container: "can", sizeMl: 330,
   sizeLabel: "330 ml", fountainProfile: "burger-king-us", ice: "none", toastTimer: null,
   brand: "Coca-Cola", variety: "Original Taste · Japan", flowStep: 1,
-  volumeMode: "crate", activeMonth: null, activeBrand: "", fizzTimer: null,
+  volumeMode: "crate", activeMonth: null, activeBrand: "",
 };
 
 function saveStore() {
@@ -619,23 +619,29 @@ function renderVolumeStudy(stats) {
   const ratio = stats.totalMl / reference.ml;
   const whole = Math.floor(ratio);
   const remainder = ratio - whole;
-  const fillPercent = !stats.totalMl ? 0 : remainder < .002 && whole ? 100 : Math.max(2, remainder * 100);
   const oneName = reference.name;
   const pluralName = reference.short;
 
-  document.querySelector("#volume-kicker").textContent = `Measured as ${pluralName}`;
+  document.querySelector("#volume-litres").textContent = (stats.totalMl / 1000).toFixed(1);
+  document.querySelector("#volume-kicker").textContent = pluralName;
   document.querySelector("#volume-value").textContent = `${formatStudyNumber(ratio)}×`;
   document.querySelector("#volume-detail").textContent = `One ${oneName} holds ${reference.ml < 1000 ? `${reference.ml} ml` : `${formatStudyNumber(reference.ml / 1000)} litres`}.`;
   document.querySelector("#volume-caption").textContent = stats.totalMl
     ? ratio < 1
-      ? `${Math.round(ratio * 100)}% of one ${oneName}. The liquid is your actual progress.`
+      ? `${Math.round(ratio * 100)}% of one ${oneName}.`
       : `${formatNumber(whole)} complete ${whole === 1 ? oneName : pluralName}${remainder >= .002 ? `, plus ${Math.round(remainder * 100)}% of the next.` : "."}`
-    : "Your first pour will begin filling the vessel.";
-  document.querySelector("#volume-fill-count").textContent = `${formatStudyNumber(ratio)}×`;
-  document.querySelector("#volume-fill-label").textContent = oneName;
-  document.querySelector("#volume-vessel").className = `volume-vessel ${reference.vessel}`;
-  document.querySelector("#volume-liquid").style.height = `${Math.min(100, fillPercent)}%`;
-  document.querySelectorAll(".volume-mode-tabs button").forEach((button) => button.classList.toggle("is-active", button.dataset.volumeMode === state.volumeMode));
+    : "Your first pour will begin the study.";
+
+  document.querySelectorAll("#volume-bars .volume-bar").forEach((button) => {
+    const item = VOLUME_REFERENCES[button.dataset.volumeMode];
+    const itemRatio = stats.totalMl / item.ml;
+    const itemWhole = Math.floor(itemRatio);
+    const itemRemainder = itemRatio - itemWhole;
+    const progress = !stats.totalMl ? 0 : itemRatio < 1 ? itemRatio * 100 : itemRemainder < .002 ? 100 : itemRemainder * 100;
+    button.style.setProperty("--bar-fill", `${Math.max(stats.totalMl ? 2 : 0, Math.min(100, progress))}%`);
+    button.lastElementChild.textContent = `${formatStudyNumber(itemRatio)}×`;
+    button.classList.toggle("is-active", button.dataset.volumeMode === state.volumeMode);
+  });
 }
 
 function renderRhythmStory(entries, monthIndex) {
@@ -727,6 +733,13 @@ function renderStats() {
   document.querySelector("#peak-hour").textContent = stats.peakHour === "—" ? "—" : new Date(2000, 0, 1, Number(stats.peakHour)).toLocaleTimeString("en", { hour: "numeric" });
   document.querySelector("#first-pour").textContent = stats.firstEntry ? dateFromKey(stats.firstEntry.date).toLocaleDateString("en", { month: "short", day: "numeric" }) : "—";
   document.querySelector("#day-record").textContent = busy === "—" ? "—" : `${stats.dateCounts[busy]} ${stats.dateCounts[busy] === 1 ? "pour" : "pours"}`;
+  const streakPattern = [30,48,65,41,78,56,92,69,44,83,61,100];
+  document.querySelector("#streak-bars").innerHTML = streakPattern.map((height, index) => `<i class="${index < Math.min(stats.longestStreak, streakPattern.length) ? "is-active" : ""}" style="--record-height:${height}%"></i>`).join("");
+  const peakMarker = document.querySelector("#peak-hour-marker");
+  peakMarker.classList.toggle("is-empty", stats.peakHour === "—");
+  peakMarker.style.left = `${stats.peakHour === "—" ? 0 : Number(stats.peakHour) / 24 * 100}%`;
+  const busyCount = busy === "—" ? 0 : stats.dateCounts[busy];
+  document.querySelector("#day-record-bars").innerHTML = Array.from({ length: 8 }, (_, index) => `<i class="${index < Math.min(busyCount, 8) ? "is-active" : ""}" style="--day-height:${34 + (index * 19) % 62}%"></i>`).join("");
 }
 
 function switchView(view) {
@@ -798,8 +811,6 @@ function downloadPoster() {
   const stats = buildStats(entries);
   const reference = VOLUME_REFERENCES[state.volumeMode] || VOLUME_REFERENCES.crate;
   const ratio = stats.totalMl / reference.ml;
-  const remainder = ratio - Math.floor(ratio);
-  const fillRatio = !stats.totalMl ? 0 : remainder < .002 && ratio >= 1 ? 1 : remainder;
   const canvas = document.createElement("canvas");
   canvas.width = 1400; canvas.height = 1800;
   const ctx = canvas.getContext("2d");
@@ -815,31 +826,24 @@ function downloadPoster() {
   ctx.fillStyle = "#f4f1ea"; ctx.fillText("DEFINED", 80, titleY + 5); ctx.fillText(state.season === "all" ? "THE YEAR." : `${state.season.toUpperCase()}.`, 80, titleY + 115);
   ctx.font = "700 23px Arial"; ctx.fillText(stats.total ? `${stats.favoriteCount} OF ${stats.total} POURS · ${Math.round(stats.favoriteCount / stats.total * 100)}% OF THIS STUDY` : "LOG YOUR FIRST COLA TO BEGIN THE STUDY", 82, 645);
 
-  const vesselX = 970, vesselY = 190, vesselW = 255, vesselH = 400;
-  const drawPosterVessel = () => {
-    ctx.beginPath();
-    ctx.moveTo(vesselX + vesselW * .24, vesselY + 8);
-    ctx.bezierCurveTo(vesselX + vesselW * .48, vesselY - 18, vesselX + vesselW * .83, vesselY + 8, vesselX + vesselW * .91, vesselY + vesselH * .19);
-    ctx.bezierCurveTo(vesselX + vesselW * 1.02, vesselY + vesselH * .39, vesselX + vesselW * .9, vesselY + vesselH * .76, vesselX + vesselW * .73, vesselY + vesselH * .94);
-    ctx.bezierCurveTo(vesselX + vesselW * .58, vesselY + vesselH * 1.06, vesselX + vesselW * .22, vesselY + vesselH, vesselX + vesselW * .12, vesselY + vesselH * .78);
-    ctx.bezierCurveTo(vesselX - vesselW * .02, vesselY + vesselH * .52, vesselX + vesselW * .02, vesselY + vesselH * .17, vesselX + vesselW * .24, vesselY + 8);
-    ctx.closePath();
-  };
-  ctx.save(); ctx.shadowColor = "rgba(16,21,31,.30)"; ctx.shadowBlur = 38; ctx.shadowOffsetY = 28; drawPosterVessel(); ctx.fillStyle = "rgba(184,217,231,.5)"; ctx.fill(); ctx.restore();
-  ctx.save();
-  drawPosterVessel(); ctx.clip();
-  const glass = ctx.createLinearGradient(vesselX, vesselY, vesselX + vesselW, vesselY + vesselH); glass.addColorStop(0,"rgba(255,255,255,.78)"); glass.addColorStop(.27,"rgba(186,217,234,.26)"); glass.addColorStop(.63,"rgba(255,255,255,.5)"); glass.addColorStop(1,"rgba(78,120,138,.28)"); ctx.fillStyle = glass; ctx.fillRect(vesselX - 20, vesselY - 20, vesselW + 40, vesselH + 40);
-  const liquidY = vesselY + vesselH * (1 - fillRatio);
-  const cola = ctx.createLinearGradient(vesselX,liquidY,vesselX + vesselW,vesselY + vesselH); cola.addColorStop(0,"#2b1511"); cola.addColorStop(.38,"#783923"); cola.addColorStop(.7,"#3a1913"); cola.addColorStop(1,"#160c0b"); ctx.fillStyle = cola; ctx.fillRect(vesselX - 20, liquidY, vesselW + 40, vesselH * fillRatio + 30);
-  ctx.fillStyle = "rgba(232,193,133,.78)"; ctx.beginPath(); ctx.ellipse(vesselX + vesselW * .52, liquidY, vesselW * .48, 13, -.04, 0, Math.PI * 2); ctx.fill();
-  for (let index = 0; index < 18; index += 1) {
-    const x = vesselX + 20 + (index * 47) % (vesselW - 40);
-    const y = liquidY + 16 + (index * 79) % Math.max(18, vesselY + vesselH - liquidY - 28);
-    const bubble = ctx.createRadialGradient(x - 2,y - 2,1,x,y,4 + index % 5); bubble.addColorStop(0,"rgba(255,255,255,.92)"); bubble.addColorStop(.25,"rgba(255,245,220,.18)"); bubble.addColorStop(.8,"rgba(255,255,255,.48)"); bubble.addColorStop(1,"rgba(255,255,255,0)"); ctx.fillStyle = bubble; ctx.beginPath(); ctx.arc(x, y, 4 + index % 5, 0, Math.PI * 2); ctx.fill();
-  }
-  const sheen = ctx.createLinearGradient(vesselX + 20,vesselY,vesselX + 95,vesselY); sheen.addColorStop(0,"rgba(255,255,255,0)"); sheen.addColorStop(.5,"rgba(255,255,255,.82)"); sheen.addColorStop(1,"rgba(255,255,255,0)"); ctx.fillStyle = sheen; ctx.save(); ctx.translate(vesselX + 58,vesselY + 185); ctx.rotate(.12); ctx.fillRect(-28,-155,56,315); ctx.restore();
-  ctx.restore();
-  ctx.fillStyle = "#10151f"; ctx.font = "900 50px Arial"; ctx.textAlign = "center"; ctx.fillText(`${formatStudyNumber(ratio)}×`, vesselX + vesselW / 2, 660); ctx.font = "700 15px Arial"; ctx.fillText(reference.name.toUpperCase(), vesselX + vesselW / 2, 690); ctx.textAlign = "left";
+  const boardX = 850, boardY = 165, boardW = 480, boardH = 500;
+  ctx.save(); ctx.shadowColor = "rgba(16,21,31,.26)"; ctx.shadowBlur = 34; ctx.shadowOffsetY = 24; ctx.fillStyle = "#10151f"; ctx.fillRect(boardX, boardY, boardW, boardH); ctx.restore();
+  ctx.fillStyle = "rgba(255,255,255,.56)"; ctx.font = "800 13px Arial"; ctx.fillText("RECORDED VOLUME", boardX + 32, boardY + 42);
+  ctx.fillStyle = "#d5ee75"; ctx.font = "900 78px Arial"; ctx.fillText((stats.totalMl / 1000).toFixed(1), boardX + 30, boardY + 120); ctx.fillStyle = "rgba(255,255,255,.52)"; ctx.font = "900 17px Arial"; ctx.fillText("L", boardX + 232, boardY + 79);
+  const referenceRows = Object.entries(VOLUME_REFERENCES);
+  const referenceColors = ["#ee3a31","#bad9ea","#d5ee75","#f3cc48","#ee8e86"];
+  referenceRows.forEach(([key,item], index) => {
+    const itemRatio = stats.totalMl / item.ml;
+    const whole = Math.floor(itemRatio);
+    const remainder = itemRatio - whole;
+    const progress = !stats.totalMl ? 0 : itemRatio < 1 ? itemRatio : remainder < .002 ? 1 : remainder;
+    const y = boardY + 174 + index * 57;
+    if (key === state.volumeMode) { ctx.fillStyle = "rgba(255,255,255,.065)"; ctx.fillRect(boardX + 14,y - 24,boardW - 28,48); ctx.fillStyle = "#d5ee75"; ctx.fillRect(boardX + 14,y - 13,4,26); }
+    ctx.fillStyle = "rgba(255,255,255,.78)"; ctx.font = "800 12px Arial"; ctx.fillText(item.name.toUpperCase(), boardX + 30, y - 7);
+    ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(boardX + 30,y + 6,260,10); ctx.fillStyle = referenceColors[index]; ctx.fillRect(boardX + 30,y + 6,Math.max(stats.totalMl ? 5 : 0,260 * progress),10);
+    ctx.fillStyle = "#ffffff"; ctx.font = "900 18px Arial"; ctx.textAlign = "right"; ctx.fillText(`${formatStudyNumber(itemRatio)}×`, boardX + boardW - 28, y + 12); ctx.textAlign = "left";
+  });
+  ctx.fillStyle = "rgba(255,255,255,.48)"; ctx.font = "700 11px Arial"; ctx.fillText(`${formatStudyNumber(ratio)} ${reference.short.toUpperCase()}`, boardX + 30, boardY + boardH - 25);
 
   const metricY = 720; const metricW = 350;
   const metrics = [["TOTAL POURS", stats.total], ["VOLUME", `${(stats.totalMl/1000).toFixed(1)} L`], ["EST. ENERGY", `${formatNumber(stats.totalCalories)} KCAL`], ["ZERO SHARE", `${stats.total ? Math.round(stats.zeroCount/stats.total*100) : 0}%`]];
@@ -912,17 +916,10 @@ document.querySelector("#quantity-up").addEventListener("click", () => { const i
 document.querySelector("#entry-form").addEventListener("submit", submitEntry);
 document.querySelector("#stats-year-down").addEventListener("click", () => stepStatsYear(1));
 document.querySelector("#stats-year-up").addEventListener("click", () => stepStatsYear(-1));
-document.querySelectorAll(".volume-mode-tabs button").forEach((button) => button.addEventListener("click", () => {
+document.querySelectorAll("#volume-bars .volume-bar").forEach((button) => button.addEventListener("click", () => {
   state.volumeMode = button.dataset.volumeMode;
   renderVolumeStudy(buildStats(filteredEntries()));
 }));
-document.querySelector("#volume-installation").addEventListener("click", () => {
-  const installation = document.querySelector("#volume-installation");
-  installation.classList.remove("is-agitated");
-  requestAnimationFrame(() => installation.classList.add("is-agitated"));
-  clearTimeout(state.fizzTimer);
-  state.fizzTimer = setTimeout(() => installation.classList.remove("is-agitated"), 1300);
-});
 document.querySelectorAll(".season-tab").forEach((button) => button.addEventListener("click", () => {
   state.season = button.dataset.season;
   document.querySelectorAll(".season-tab").forEach((item) => item.classList.toggle("is-active", item === button));

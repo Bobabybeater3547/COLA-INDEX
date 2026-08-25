@@ -106,7 +106,7 @@
                 <div class="study-edition"><span id="poster-year">2026</span><small id="poster-season">Annual edition</small></div>
               </header>
 
-              <div class="study-cover-grid">
+              <div class="study-cover-grid bars-cover-grid">
                 <div class="study-identity">
                   <p class="poster-kicker">A PORTRAIT IN VOLUME</p>
                   <h2><span class="brand-accent" id="favorite-brand">No pours</span><br />defined <span class="scope-word" id="favorite-scope">the year</span>.</h2>
@@ -114,33 +114,17 @@
                   <div class="study-rule" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                 </div>
 
-                <button class="volume-installation" id="volume-installation" type="button" aria-label="Animate the cola sculpture">
-                  <span class="pour-halo" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <span class="volume-vessel can" id="volume-vessel">
-                    <span class="glass-backdrop" aria-hidden="true"></span>
-                    <span class="volume-liquid" id="volume-liquid">
-                      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                    </span>
-                    <span class="glass-highlight" aria-hidden="true"></span>
-                    <span class="glass-base" aria-hidden="true"></span>
-                  </span>
-                  <span class="volume-vessel-label"><strong id="volume-fill-count">0×</strong><small id="volume-fill-label">330 ml can</small></span>
-                </button>
-              </div>
-
-              <div class="volume-mode-tabs" role="group" aria-label="Compare your total volume with familiar vessels">
-                <button data-volume-mode="can" type="button"><span>01</span><b>Can</b><small>330 ml</small></button>
-                <button data-volume-mode="six" type="button"><span>02</span><b>Six-pack</b><small>1.98 L</small></button>
-                <button class="is-active" data-volume-mode="crate" type="button"><span>03</span><b>Crate</b><small>7.92 L</small></button>
-                <button data-volume-mode="cooler" type="button"><span>04</span><b>Cooler</b><small>19 L</small></button>
-                <button data-volume-mode="bath" type="button"><span>05</span><b>Bath</b><small>150 L</small></button>
-              </div>
-
-              <div class="volume-readout">
-                <p id="volume-kicker">Measured as 24-can crates</p>
-                <strong id="volume-value">0×</strong>
-                <span id="volume-detail">One crate holds 7.92 litres.</span>
-                <p id="volume-caption">A direct proportion of your recorded millilitres.</p>
+                <section class="volume-board" aria-label="Volume equivalents">
+                  <header class="volume-total"><p>Recorded volume</p><div><strong id="volume-litres">0.0</strong><span>L</span></div></header>
+                  <div class="volume-bars" id="volume-bars">
+                    <button class="volume-bar" data-volume-mode="can" type="button"><span class="volume-bar-name"><i>01</i><b>Can</b><small>330 ml</small></span><span class="volume-bar-track"><i></i></span><strong>0×</strong></button>
+                    <button class="volume-bar" data-volume-mode="six" type="button"><span class="volume-bar-name"><i>02</i><b>Six-pack</b><small>1.98 L</small></span><span class="volume-bar-track"><i></i></span><strong>0×</strong></button>
+                    <button class="volume-bar is-active" data-volume-mode="crate" type="button"><span class="volume-bar-name"><i>03</i><b>Crate</b><small>7.92 L</small></span><span class="volume-bar-track"><i></i></span><strong>0×</strong></button>
+                    <button class="volume-bar" data-volume-mode="cooler" type="button"><span class="volume-bar-name"><i>04</i><b>Cooler</b><small>19 L</small></span><span class="volume-bar-track"><i></i></span><strong>0×</strong></button>
+                    <button class="volume-bar" data-volume-mode="bath" type="button"><span class="volume-bar-name"><i>05</i><b>Bath</b><small>150 L</small></span><span class="volume-bar-track"><i></i></span><strong>0×</strong></button>
+                  </div>
+                  <footer class="volume-bar-note"><div><strong id="volume-value">0×</strong><span id="volume-kicker">24-can crates</span></div><p id="volume-caption">Your first pour will begin the study.</p><span id="volume-detail" hidden></span></footer>
+                </section>
               </div>
             </section>
 
@@ -185,11 +169,26 @@
 
               <article class="study-panel records-panel">
                 <header><span>05</span><div><p class="eyebrow">Personal records</p><h3>The shape of your habit</h3></div></header>
-                <div class="record-grid">
-                  <div><small>Longest streak</small><strong id="longest-streak">0 days</strong></div>
-                  <div><small>Peak pour hour</small><strong id="peak-hour">—</strong></div>
-                  <div><small>First pour</small><strong id="first-pour">—</strong></div>
-                  <div><small>One-day record</small><strong id="day-record">—</strong></div>
+                <div class="record-composition">
+                  <section class="record-feature">
+                    <span>01 / CONSISTENCY</span>
+                    <small>Longest streak</small>
+                    <strong id="longest-streak">0 days</strong>
+                    <div class="streak-bars" id="streak-bars" aria-hidden="true"></div>
+                  </section>
+                  <div class="record-ledger">
+                    <section class="time-record">
+                      <span>02</span><div><small>Peak pour hour</small><strong id="peak-hour">—</strong></div>
+                      <div class="time-axis" aria-hidden="true"><i id="peak-hour-marker"></i><span>00</span><span>12</span><span>24</span></div>
+                    </section>
+                    <section>
+                      <span>03</span><div><small>First pour</small><strong id="first-pour">—</strong></div>
+                    </section>
+                    <section class="day-record-row">
+                      <span>04</span><div><small>One-day record</small><strong id="day-record">—</strong></div>
+                      <div class="day-record-bars" id="day-record-bars" aria-hidden="true"></div>
+                    </section>
+                  </div>
                 </div>
               </article>
 
@@ -300,7 +299,7 @@
           </section>
           <section class="settings-group">
             <div class="settings-group-heading"><span>02</span><div><h3>About</h3><p>An offline-first Nordic cola diary.</p></div></div>
-            <div class="settings-facts"><span>Version 7</span><span>No account</span><span>No product tracking</span></div>
+            <div class="settings-facts"><span>Version 8</span><span>No account</span><span>No product tracking</span></div>
           </section>
           <section class="settings-danger">
             <div><b>Reset the archive</b><p>Remove every saved pour from this browser.</p></div>

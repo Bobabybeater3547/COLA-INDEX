@@ -22,7 +22,7 @@ The package illustrations are original CSS artwork made for COLA / INDEX. They b
 
 A logged calendar day is represented by one featured pour, following the visual economy of Daily Brew. When a day has more entries, a small `+N` badge preserves the count without crowding the cell; the full list remains in the day drawer.
 
-The Yearbook turns your actual volume and habits into an interactive annual artwork. Compare the total with familiar vessels, explore monthly rhythm and a woven map of label share, study serving forms, or see the balance between zero-calorie and caloric pours. Personal records include the longest streak, peak pour hour, first pour, and busiest day. **Save poster** creates a shareable PNG snapshot in the same Nordic visual language.
+The Yearbook turns your actual volume and habits into an interactive annual artwork. A Flighty-inspired bar study translates total volume into familiar references without literal container illustrations. Explore monthly rhythm and a woven map of label share, study serving forms, or see the balance between zero-calorie and caloric pours. Personal records appear in an editorial ledger with a streak histogram, time marker, first pour, and one-day intensity strip. **Save poster** creates a shareable PNG snapshot in the same Nordic visual language.
 
 ## Product and calorie data
 
