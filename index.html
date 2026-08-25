@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f1ea" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="description" content="COLA / INDEX — a beautifully simple personal cola diary and yearly pour report." />
+    <title>COLA / INDEX — Your personal pour archive</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="wordmark" href="#" aria-label="COLA INDEX home">
+          <span class="wordmark-disc" aria-hidden="true"></span>
+          <span>COLA <b>/</b> INDEX</span>
+        </a>
+        <nav class="view-tabs desktop-tabs" aria-label="Main navigation">
+          <button class="view-tab is-active" data-view="calendar" type="button">Calendar</button>
+          <button class="view-tab" data-view="yearbook" type="button">Yearbook</button>
+        </nav>
+        <button class="add-button" id="open-entry" type="button"><span aria-hidden="true">+</span> Log a cola</button>
+      </header>
+
+      <div class="demo-banner" id="demo-banner">
+        <div>
+          <b>Sample pours are on display.</b>
+          <span>Your first real log replaces them, or start with a clean calendar now.</span>
+        </div>
+        <button id="start-fresh" type="button">Start fresh</button>
+      </div>
+
+      <main>
+        <section class="view is-active" id="calendar-view" aria-labelledby="calendar-title">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <p class="eyebrow">Your personal pour archive</p>
+              <h1 id="calendar-title">Every fizz<br />has a date.</h1>
+              <p class="hero-subtitle">A quiet record of the cans, bottles, fountain cups, and limited editions that made your day.</p>
+            </div>
+            <div class="month-score" aria-label="This month's summary">
+              <p class="score-label">This month</p>
+              <strong class="score-value" id="month-count">0</strong>
+              <span class="score-unit">colas logged</span>
+              <div class="score-footer">
+                <span><b id="month-calories">0</b> kcal</span>
+                <span><b id="month-volume">0</b> L poured</span>
+              </div>
+            </div>
+          </div>
+
+          <section class="calendar-card" aria-label="Monthly cola calendar">
+            <div class="calendar-toolbar">
+              <div>
+                <p class="eyebrow">Calendar / <span id="calendar-year"></span></p>
+                <h2 id="month-title"></h2>
+              </div>
+              <div class="month-controls">
+                <button id="today-button" class="text-button" type="button">Today</button>
+                <button id="previous-month" class="icon-button" type="button" aria-label="Previous month">←</button>
+                <button id="next-month" class="icon-button" type="button" aria-label="Next month">→</button>
+              </div>
+            </div>
+            <div class="weekday-row" aria-hidden="true">
+              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            </div>
+            <div class="calendar-grid" id="calendar-grid"></div>
+          </section>
+
+          <aside class="day-drawer" id="day-drawer" aria-live="polite">
+            <div class="day-heading">
+              <div><p class="eyebrow">Selected day</p><h2 id="selected-day-title">Today</h2></div>
+              <button class="round-add" id="add-selected-day" type="button" aria-label="Log a cola for selected day">+</button>
+            </div>
+            <div id="day-content"></div>
+          </aside>
+        </section>
+
+        <section class="view" id="yearbook-view" aria-labelledby="yearbook-title" hidden>
+          <header class="yearbook-header">
+            <div><p class="eyebrow">The pour report</p><h1 id="yearbook-title">Your year,<br />carbonated.</h1></div>
+            <div class="yearbook-controls">
+              <label><span>Edition</span><select id="stats-year" aria-label="Statistics year"></select></label>
+              <button class="poster-button" id="download-poster" type="button">↓ Save poster</button>
+            </div>
+          </header>
+
+          <div class="season-tabs" role="group" aria-label="Filter by season">
+            <button class="season-tab is-active" data-season="all" type="button">Full year</button>
+            <button class="season-tab" data-season="winter" type="button">Winter</button>
+            <button class="season-tab" data-season="spring" type="button">Spring</button>
+            <button class="season-tab" data-season="summer" type="button">Summer</button>
+            <button class="season-tab" data-season="autumn" type="button">Autumn</button>
+          </div>
+
+          <div class="stats-poster" id="stats-poster">
+            <section class="poster-lead">
+              <div class="poster-stamp"><span id="poster-year">2026</span><small id="poster-season">Annual edition</small></div>
+              <div class="poster-title-block">
+                <p class="poster-kicker">COLA / INDEX · PERSONAL POUR REPORT</p>
+                <h2><span class="brand-accent" id="favorite-brand">No pours</span><br />ruled <span class="scope-word" id="favorite-scope">the year</span>.</h2>
+                <p id="favorite-detail">Log your first cola to begin the report.</p>
+              </div>
+              <div class="poster-total"><strong id="stats-total">0</strong><span>total pours</span></div>
+            </section>
+
+            <section class="metric-strip">
+              <article><span>Volume</span><strong id="stats-volume">0 L</strong><small>cold, sparkling pour</small></article>
+              <article><span>Energy</span><strong id="stats-calories">0</strong><small>estimated kcal</small></article>
+              <article><span>Zero share</span><strong id="stats-zero">0%</strong><small>of your choices</small></article>
+              <article><span>With ice</span><strong id="stats-ice">0%</strong><small>of your pours</small></article>
+            </section>
+
+            <section class="poster-grid">
+              <article class="poster-panel rhythm-panel">
+                <header><span>01</span><div><p class="eyebrow">Pour rhythm</p><h3>Month by month</h3></div></header>
+                <div class="monthly-chart" id="monthly-chart" aria-label="Monthly cola totals"></div>
+              </article>
+              <article class="poster-panel brands-panel">
+                <header><span>02</span><div><p class="eyebrow">Leaderboard</p><h3>Your top labels</h3></div></header>
+                <div class="brand-ranking" id="brand-ranking"></div>
+              </article>
+              <article class="poster-panel mix-panel">
+                <header><span>03</span><div><p class="eyebrow">Format mix</p><h3>How it arrived</h3></div></header>
+                <div class="container-mix">
+                  <div class="mix-ring" id="mix-ring"><span id="distinct-types">0</span><small>varieties</small></div>
+                  <div class="mix-legend" id="mix-legend"></div>
+                </div>
+              </article>
+              <article class="poster-panel signatures-panel">
+                <header><span>04</span><div><p class="eyebrow">Signatures</p><h3>The details that define you</h3></div></header>
+                <dl class="signature-list">
+                  <div><dt>Go-to variety</dt><dd id="go-to-variety">—</dd></div>
+                  <div><dt>Favorite format</dt><dd id="go-to-container">—</dd></div>
+                  <div><dt>Most poured size</dt><dd id="go-to-size">—</dd></div>
+                  <div><dt>Busiest cola day</dt><dd id="busiest-day">—</dd></div>
+                </dl>
+              </article>
+            </section>
+            <footer class="poster-footer"><p>Recorded, one pour at a time.</p><span>COLA / INDEX</span></footer>
+          </div>
+
+          <section class="data-dock" aria-labelledby="data-title">
+            <div>
+              <p class="eyebrow">Your data stays with you</p>
+              <h2 id="data-title">Pocket-sized. Private. Portable.</h2>
+              <p>Everything is stored on this device. Keep a backup or move your archive to another browser whenever you like.</p>
+            </div>
+            <div class="data-actions">
+              <button id="export-json" type="button">Export backup</button>
+              <button id="export-csv" type="button">Export CSV</button>
+              <label class="import-label">Import backup<input id="import-json" type="file" accept="application/json" /></label>
+              <button id="clear-data" class="danger-link" type="button">Clear all data</button>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <nav class="mobile-tabs" aria-label="Main navigation">
+      <button class="view-tab is-active" data-view="calendar" type="button"><span>▦</span>Calendar</button>
+      <button class="view-tab" data-view="yearbook" type="button"><span>◉</span>Yearbook</button>
+    </nav>
+
+    <div class="modal-backdrop" id="entry-modal" hidden>
+      <section class="entry-sheet" role="dialog" aria-modal="true" aria-labelledby="entry-title">
+        <button class="sheet-close" id="close-entry" type="button" aria-label="Close">×</button>
+        <div class="sheet-scroll">
+          <p class="eyebrow">New pour</p>
+          <h2 id="entry-title">What did you crack open?</h2>
+          <form id="entry-form">
+            <div class="form-row two-columns">
+              <label class="field-label">Date<input id="entry-date" name="date" type="date" required /></label>
+              <label class="field-label">Time<input id="entry-time" name="time" type="time" required /></label>
+            </div>
+            <fieldset>
+              <legend><span>01</span> Pick the pour</legend>
+              <div class="form-row two-columns">
+                <label class="field-label">Brand<select id="entry-brand" name="brand"></select></label>
+                <label class="field-label">Variety<select id="entry-variety" name="variety"></select></label>
+              </div>
+              <label class="field-label custom-field" id="custom-name-field" hidden>Custom label<input id="entry-custom-name" name="customName" type="text" maxlength="50" placeholder="e.g. Hokkaido Craft Cola" /></label>
+            </fieldset>
+            <fieldset>
+              <legend><span>02</span> Choose the format</legend>
+              <div class="container-options" id="container-options"></div>
+              <p class="field-hint">Size</p>
+              <div class="size-options" id="size-options"></div>
+              <label class="field-label custom-size" id="custom-size-field" hidden>Custom size (ml)<input id="entry-custom-size" name="customSize" type="number" inputmode="numeric" min="1" max="5000" value="350" /></label>
+            </fieldset>
+            <fieldset>
+              <legend><span>03</span> Ice?</legend>
+              <div class="segmented-control" id="ice-options">
+                <button class="is-active" data-ice="none" type="button">No ice</button>
+                <button data-ice="light" type="button">Light</button>
+                <button data-ice="regular" type="button">Regular</button>
+                <button data-ice="extra" type="button">Extra</button>
+              </div>
+            </fieldset>
+            <fieldset class="final-fieldset">
+              <legend><span>04</span> Final check</legend>
+              <div class="pour-preview">
+                <div class="preview-vessel can" id="preview-vessel"><span>COLA</span></div>
+                <div class="preview-copy"><p id="preview-name">Coca-Cola · Original Taste</p><strong id="preview-format">330 ml can</strong><small id="preview-ice">No ice</small></div>
+              </div>
+              <div class="form-row two-columns compact-row">
+                <label class="field-label">Estimated calories<input id="entry-calories" name="calories" type="number" min="0" max="3000" value="139" /></label>
+                <label class="field-label">Quantity<span class="quantity-control"><button id="quantity-down" type="button" aria-label="Decrease quantity">−</button><input id="entry-quantity" name="quantity" type="number" min="1" max="12" value="1" readonly /><button id="quantity-up" type="button" aria-label="Increase quantity">+</button></span></label>
+              </div>
+              <p class="calorie-note">Calories are an editable estimate based on the chosen variety, volume, and ice level.</p>
+            </fieldset>
+            <button class="submit-entry" type="submit"><span>+</span><b id="submit-label">Add to the calendar</b></button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
