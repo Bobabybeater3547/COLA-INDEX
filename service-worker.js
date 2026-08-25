@@ -1,4 +1,4 @@
-const CACHE_NAME = "cola-index-v1";
+const CACHE_NAME = "cola-index-v3";
 const APP_FILES = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
