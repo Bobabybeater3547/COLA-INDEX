@@ -478,12 +478,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, label:has(input
 .variant-tile span > em { display: block; margin-top: 4px; color: var(--muted); font-size: 8px; line-height: 1.35; font-style: normal; }
 .custom-field { margin: 12px 0 0 46px; }
 .entry-sheet .container-options { grid-template-columns: repeat(3,1fr); margin: 0; }
-.entry-sheet .container-option { min-height: 150px; border-color: transparent; border-radius: 17px; background: #fffdf8; }
+.entry-sheet .container-option { min-height: 158px; border-color: transparent; border-radius: 17px; background: #fffdf8; display: grid; grid-template-rows: minmax(105px,1fr) auto; align-items: stretch; justify-items: stretch; gap: 6px; }
 .entry-sheet .container-option.is-active { padding: 10px 9px 14px; border: 1px solid var(--ink); background: #eaf3f5; box-shadow: none; }
-.entry-sheet .format-stage { height: 105px; background: transparent; }
+.entry-sheet .format-stage { width: 100%; height: auto; min-height: 105px; background: transparent; display: grid; place-items: center; overflow: hidden; }
 .entry-sheet .format-name { position: relative; z-index: 4; min-height: 24px; padding: 0 4px; display: grid; place-items: center; line-height: 1.25; text-align: center; }
-.entry-sheet .format-stage::before { inset: 17px; border-radius: 50%; background: var(--paper); border: 0; }
-.entry-sheet .format-stage::after { width: 42%; bottom: 8px; height: 3px; filter: none; background: rgba(16,21,31,.18); }
+.entry-sheet .format-stage::before,.entry-sheet .format-stage::after { content: none; display: none; }
+.entry-sheet .format-stage .vessel-art { margin: 0; transform-origin: center; }
 .vessel-art { background: var(--art-main); color: var(--art-ink); box-shadow: 4px 5px 0 rgba(16,21,31,.13); transform: rotate(-2deg); }
 .vessel-art .vessel-label { background: var(--art-accent); border: 0; }
 .vessel-art b { color: var(--art-ink); font-size: 13px; }
@@ -549,8 +549,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, label:has(input
   .variant-tile { min-height: 124px; }
   .entry-sheet .container-options { display: flex; gap: 9px; margin: 0 -16px; padding: 2px 46px 11px 16px; overflow-x: auto; scroll-padding-left: 16px; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .entry-sheet .container-options::-webkit-scrollbar { display: none; }
-  .entry-sheet .container-option { flex: 0 0 184px; min-height: 176px; display: grid; grid-template-rows: 122px minmax(30px,auto); align-content: end; justify-items: center; gap: 6px; scroll-snap-align: start; }
-  .entry-sheet .format-stage { height: 122px; overflow: hidden; transform: none; }
+  .entry-sheet .container-option { flex: 0 0 184px; min-height: 184px; grid-template-rows: minmax(122px,1fr) auto; align-content: stretch; justify-items: stretch; gap: 6px; scroll-snap-align: start; }
+  .entry-sheet .format-stage { height: auto; min-height: 122px; overflow: hidden; transform: none; }
   .entry-sheet .format-stage .vessel-art { transform: scale(.96) rotate(-2deg); }
   .fountain-profile-options { grid-template-columns: 1fr; }
   .ice-options { grid-template-columns: repeat(2,1fr); }
