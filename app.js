@@ -110,13 +110,20 @@ const FOUNTAIN_PROFILES = {
 const ICE_LABELS = { none: "No ice", light: "Light ice", regular: "Regular ice", extra: "Extra ice" };
 const ICE_FACTORS = { none: 1, light: .92, regular: .82, extra: .70 };
 const SEASON_MONTHS = { all: [0,1,2,3,4,5,6,7,8,9,10,11], winter: [11,0,1], spring: [2,3,4], summer: [5,6,7], autumn: [8,9,10] };
-const FORMAT_COLORS = ["#ee3a31", "#bad9ea", "#d5ee75", "#fbaf40", "#9b6cc0", "#5cc3a5", "#f181b1", "#d7d7d2", "#6574b8"];
+const FORMAT_COLORS = ["#ee3a31", "#10151f", "#d5ee75", "#fbaf40", "#7c5aa6", "#278b82", "#d95f93", "#f4f1ea", "#4258a8"];
 const VOLUME_REFERENCES = {
   can: { name: "330 ml can", short: "standard cans", ml: 330 },
   six: { name: "six-pack", short: "six-packs", ml: 1980 },
   crate: { name: "24-can crate", short: "24-can crates", ml: 7920 },
   cooler: { name: "19 L water cooler", short: "water coolers", ml: 19000 },
   bath: { name: "150 L bath", short: "150 L baths", ml: 150000 },
+};
+const HEALTH_REFERENCES = {
+  aspartameMgPer330Ml: 300,
+  aspartameAdiMgPerKg: 40,
+  phosphorusMgPerL: 208,
+  phosphateAdiMgPerKg: 40,
+  dissolvedCo2GPerL: 6,
 };
 const ART_ACCENTS = {
   classic: "#fff4de", "classic-blue": "#f1f4ee", cane: "#f3cf71", "cane-blue": "#efcf55",
@@ -396,7 +403,7 @@ function renderContainers() {
   const root = document.querySelector("#container-options");
   root.innerHTML = CONTAINERS.map((container) => {
     const visual = `<span class="vessel-art ${container.id}" style="${artStyle(state.brand, state.variety)}"><i class="vessel-shine"></i><i class="vessel-label"></i><b>${escapeHTML(brandMark(state.brand))}</b></span>`;
-    return `<button class="container-option${container.id === state.container ? " is-active" : ""}" data-container="${container.id}" type="button"><span class="format-stage">${visual}</span><span>${container.name}</span></button>`;
+    return `<button class="container-option${container.id === state.container ? " is-active" : ""}" data-container="${container.id}" type="button"><span class="format-stage">${visual}</span><span class="format-name">${container.name}</span></button>`;
   }).join("");
   root.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => setContainer(button.dataset.container)));
 }
@@ -753,17 +760,35 @@ function renderStats() {
     return days;
   }, {});
   const peakZeroMl = Math.max(0, ...Object.values(zeroVolumeByDay));
-  const screeningAspartameMg = peakZeroMl / 330 * 300;
-  const aspartameAdiMg = referenceWeight * 40;
+  const screeningAspartameMg = peakZeroMl / 330 * HEALTH_REFERENCES.aspartameMgPer330Ml;
+  const aspartameAdiMg = referenceWeight * HEALTH_REFERENCES.aspartameAdiMgPerKg;
   const aspartameShare = aspartameAdiMg ? screeningAspartameMg / aspartameAdiMg * 100 : 0;
   document.querySelector("#aspartame-share").textContent = `${aspartameShare ? Math.max(1, Math.round(aspartameShare)) : 0}%`;
   const aspartameMeter = document.querySelector("#aspartame-meter");
   aspartameMeter.style.width = `${Math.min(100, aspartameShare)}%`;
   aspartameMeter.classList.toggle("is-over", aspartameShare >= 100);
   document.querySelector("#aspartame-detail").textContent = peakZeroMl
-    ? `Aspartame scenario: ${formatNumber(Math.round(screeningAspartameMg))} mg from logged zero/diet volume, assuming 300 mg per 330 ml. JECFA reference: ${formatNumber(aspartameAdiMg)} mg/day at ${referenceWeight} kg, before other foods.`
+    ? `Aspartame scenario: ${formatNumber(Math.round(screeningAspartameMg))} mg from logged zero/diet volume, assuming ${HEALTH_REFERENCES.aspartameMgPer330Ml} mg per 330 ml. JECFA reference: ${formatNumber(aspartameAdiMg)} mg/day at ${referenceWeight} kg, before other foods.`
     : "No zero-calorie pours in this edition.";
-  document.querySelector("#acid-days").textContent = formatNumber(Object.keys(stats.dateCounts).length);
+
+  const volumeByDay = entries.reduce((days, entry) => {
+    days[entry.date] = (days[entry.date] || 0) + Number(entry.sizeMl || 0);
+    return days;
+  }, {});
+  const peakColaMl = Math.max(0, ...Object.values(volumeByDay));
+  const screeningPhosphorusMg = peakColaMl / 1000 * HEALTH_REFERENCES.phosphorusMgPerL;
+  const phosphateAdiMg = referenceWeight * HEALTH_REFERENCES.phosphateAdiMgPerKg;
+  const phosphateShare = phosphateAdiMg ? screeningPhosphorusMg / phosphateAdiMg * 100 : 0;
+  document.querySelector("#phosphate-share").textContent = `${phosphateShare ? Math.max(1, Math.round(phosphateShare)) : 0}%`;
+  document.querySelector("#phosphate-detail").textContent = peakColaMl
+    ? `About ${formatNumber(Math.round(screeningPhosphorusMg))} mg phosphorus at ${HEALTH_REFERENCES.phosphorusMgPerL} mg/L. EFSA reference: ${formatNumber(phosphateAdiMg)} mg/day at ${referenceWeight} kg; food from the rest of the day also counts.`
+    : "No pours in this edition.";
+
+  const carbonationGrams = stats.totalMl / 1000 * HEALTH_REFERENCES.dissolvedCo2GPerL;
+  document.querySelector("#carbonation-total").textContent = `${formatStudyNumber(carbonationGrams)} g`;
+  document.querySelector("#carbonation-detail").textContent = stats.totalMl
+    ? `Estimated from ${HEALTH_REFERENCES.dissolvedCo2GPerL} g dissolved CO₂/L when freshly opened. JECFA assigns no numerical ADI; this is fizz in the drink, not a retained body dose.`
+    : "No carbonation to estimate in this edition.";
 }
 
 function switchView(view) {
