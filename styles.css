@@ -538,16 +538,20 @@ button:focus-visible, input:focus-visible, select:focus-visible, label:has(input
   .sheet-close { top: 16px; right: 15px; }
   .flow-progress { left: 20px; right: 20px; }
   .entry-sheet .sheet-scroll { padding: 16px 16px 118px; }
-  .quick-when { grid-template-columns: minmax(0,1fr) 108px; gap: 8px; padding: 11px; }
-  .quick-when .field-label input { height: 42px; padding: 0 9px; font-size: 12px; }
-  .quick-when .field-label:last-child { grid-column: 1 / -1; }
+  .quick-when { grid-template-columns: minmax(0,1fr); gap: 7px; padding: 10px; }
+  .quick-when .field-label,.quick-when .field-label:last-child { grid-column: 1; min-width: 0; overflow: hidden; display: grid; grid-template-columns: 54px minmax(0,1fr); align-items: center; gap: 8px; }
+  .quick-when .field-label input { width: 100%; min-width: 0; max-width: 100%; min-inline-size: 0; max-inline-size: 100%; height: 42px; padding: 0 9px; overflow: hidden; font-size: 12px; }
+  .quick-when input[type="date"]::-webkit-date-and-time-value,.quick-when input[type="time"]::-webkit-date-and-time-value { min-width: 0; padding: 0; text-align: left; }
+  .quick-when input::-webkit-calendar-picker-indicator { flex: 0 0 auto; margin: 0; padding: 4px; }
+  .quick-when .quantity-control { width: 100%; min-width: 0; }
   .brand-options { margin-right: -16px; padding-right: 16px; }
   .variant-options { grid-template-columns: 1fr; }
   .variant-tile { min-height: 124px; }
-  .entry-sheet .container-options { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
-  .entry-sheet .container-option { min-height: 146px; display: grid; grid-template-rows: 98px minmax(28px,auto); align-content: end; justify-items: center; gap: 5px; }
-  .entry-sheet .format-stage { height: 98px; overflow: hidden; transform: none; }
-  .entry-sheet .format-stage .vessel-art { transform: scale(.82) rotate(-2deg); }
+  .entry-sheet .container-options { display: flex; gap: 9px; margin: 0 -16px; padding: 2px 46px 11px 16px; overflow-x: auto; scroll-padding-left: 16px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .entry-sheet .container-options::-webkit-scrollbar { display: none; }
+  .entry-sheet .container-option { flex: 0 0 184px; min-height: 176px; display: grid; grid-template-rows: 122px minmax(30px,auto); align-content: end; justify-items: center; gap: 6px; scroll-snap-align: start; }
+  .entry-sheet .format-stage { height: 122px; overflow: hidden; transform: none; }
+  .entry-sheet .format-stage .vessel-art { transform: scale(.96) rotate(-2deg); }
   .fountain-profile-options { grid-template-columns: 1fr; }
   .ice-options { grid-template-columns: repeat(2,1fr); }
   .ice-options button { min-height: 88px; }
@@ -959,7 +963,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, label:has(input
 .chemistry-card { padding: 0 !important; background: var(--ink); color: white; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1px; }
 .chemistry-stat { min-width: 0; padding: 17px 18px; background: rgba(255,255,255,.055); display: grid; grid-template-rows: auto auto 1fr; align-content: start; }
 .chemistry-stat > div { display: grid; }.chemistry-stat span { color: rgba(255,255,255,.55); letter-spacing: .12em; font-size: 5px; font-weight: 900; }.chemistry-stat small { margin-top: 4px; color: rgba(255,255,255,.38); font-size: 6px; }.chemistry-stat strong { margin-top: 10px; color: var(--lime); font-size: 29px; line-height: 1; letter-spacing: -.06em; }.chemistry-stat p { align-self: end; margin: 10px 0 0; color: rgba(255,255,255,.7); font-size: 6px; line-height: 1.45; }
-.carbonation-stat strong { color: var(--blue); }
+.carbonation-stat strong { color: var(--blue); font-size: clamp(20px,2.4vw,29px); letter-spacing: -.045em; }
 .health-method { margin: 13px 0 0; color: var(--muted); font-size: 7px; line-height: 1.45; }
 .study-panel.signatures-panel { grid-column: 1 / -1; min-height: 390px; }
 
@@ -977,7 +981,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, label:has(input
   .volume-bar { grid-template-columns: 94px minmax(60px,1fr) 54px; gap: 9px; }.volume-bar-name { grid-template-columns: 16px 1fr; }.volume-bar > strong { font-size: 13px; }
   .volume-bar-note { grid-template-columns: 112px 1fr; }.volume-bar-note > div strong { font-size: 26px; }
   .study-panel.records-panel { min-height: 730px; }.record-composition { min-height: 585px; grid-template-columns: 1fr; grid-template-rows: 260px 1fr; }.record-feature { padding: 18px; }.record-feature > strong { font-size: 52px; }.streak-bars { height: 80px; }.record-ledger { grid-template-rows: 1.25fr .8fr 1fr; }
-  .study-panel.health-panel { min-height: 840px; }.health-composition { min-height: 685px; grid-template-columns: 1fr; grid-template-rows: 240px 180px 250px; }.movement-card { grid-row: auto; }.movement-card > strong { font-size: 60px; }.movement-card > small { margin-top: 18px; }.chemistry-stat { padding: 18px 16px; }.chemistry-stat strong { font-size: 27px; }
+  .study-panel.health-panel { min-height: 840px; }.health-composition { min-height: 685px; grid-template-columns: 1fr; grid-template-rows: 240px 180px 250px; }.movement-card { grid-row: auto; }.movement-card > strong { font-size: 60px; }.movement-card > small { margin-top: 18px; }.chemistry-stat { padding: 18px 16px; }.chemistry-stat strong { font-size: 27px; }.carbonation-stat strong { font-size: 20px; line-height: 1.05; }
   .reference-weight { grid-template-columns: 1fr; }.reference-weight > div { width: 130px; }.reference-weight small { grid-column: 1; }
 }
 

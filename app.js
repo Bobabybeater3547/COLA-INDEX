@@ -784,11 +784,12 @@ function renderStats() {
     ? `About ${formatNumber(Math.round(screeningPhosphorusMg))} mg phosphorus at ${HEALTH_REFERENCES.phosphorusMgPerL} mg/L. EFSA reference: ${formatNumber(phosphateAdiMg)} mg/day at ${referenceWeight} kg; food from the rest of the day also counts.`
     : "No pours in this edition.";
 
+  const peakCarbonationGrams = peakColaMl / 1000 * HEALTH_REFERENCES.dissolvedCo2GPerL;
   const carbonationGrams = stats.totalMl / 1000 * HEALTH_REFERENCES.dissolvedCo2GPerL;
-  document.querySelector("#carbonation-total").textContent = `${formatStudyNumber(carbonationGrams)} g`;
+  document.querySelector("#carbonation-status").textContent = "No numeric ADI";
   document.querySelector("#carbonation-detail").textContent = stats.totalMl
-    ? `Estimated from ${HEALTH_REFERENCES.dissolvedCo2GPerL} g dissolved CO₂/L when freshly opened. JECFA assigns no numerical ADI; this is fizz in the drink, not a retained body dose.`
-    : "No carbonation to estimate in this edition.";
+    ? `JECFA does not expect a toxicological hazard at normal food-use levels. Peak logged day: about ${formatStudyNumber(peakCarbonationGrams)} g dissolved CO₂; ${formatStudyNumber(carbonationGrams)} g in this edition. This is not an unlimited-intake or symptom-free claim.`
+    : "JECFA does not expect a toxicological hazard at normal food-use levels. Log a pour to add your peak-day estimate; “not specified” does not mean unlimited.";
 }
 
 function switchView(view) {
