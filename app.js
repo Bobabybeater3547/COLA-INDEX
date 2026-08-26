@@ -618,10 +618,6 @@ function formatStudyNumber(value) {
 function renderVolumeStudy(stats) {
   const reference = VOLUME_REFERENCES[state.volumeMode] || VOLUME_REFERENCES.crate;
   const ratio = stats.totalMl / reference.ml;
-  const posterRunDistance = stats.totalCalories / state.referenceWeight;
-  const posterZeroByDay = entries.filter((entry) => Number(entry.calories || 0) === 0).reduce((days, entry) => { days[entry.date] = (days[entry.date] || 0) + Number(entry.sizeMl || 0); return days; }, {});
-  const posterPeakZeroMl = Math.max(0, ...Object.values(posterZeroByDay));
-  const posterAspartameShare = posterPeakZeroMl / 330 * 300 / (state.referenceWeight * 40) * 100;
   const whole = Math.floor(ratio);
   const remainder = ratio - whole;
   const oneName = reference.name;
@@ -841,6 +837,10 @@ function downloadPoster() {
   const stats = buildStats(entries);
   const reference = VOLUME_REFERENCES[state.volumeMode] || VOLUME_REFERENCES.crate;
   const ratio = stats.totalMl / reference.ml;
+  const posterRunDistance = stats.totalCalories / state.referenceWeight;
+  const posterZeroByDay = entries.filter((entry) => Number(entry.calories || 0) === 0).reduce((days, entry) => { days[entry.date] = (days[entry.date] || 0) + Number(entry.sizeMl || 0); return days; }, {});
+  const posterPeakZeroMl = Math.max(0, ...Object.values(posterZeroByDay));
+  const posterAspartameShare = posterPeakZeroMl / 330 * 300 / (state.referenceWeight * 40) * 100;
   const canvas = document.createElement("canvas");
   canvas.width = 1400; canvas.height = 1800;
   const ctx = canvas.getContext("2d");

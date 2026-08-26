@@ -1019,3 +1019,20 @@ button:focus-visible, input:focus-visible, select:focus-visible, label:has(input
   .add-button { min-height: 40px; padding-right: 12px; }.add-button .add-glyph { width: 23px; height: 23px; }.add-button b { font-size: 8px; }
   .calendar-toolbar { padding-left: 0; padding-right: 0; }.calendar-grid { gap: 3px; }.calendar-day,.calendar-day:nth-child(7n),.calendar-day:nth-child(7n - 1) { min-height: 106px; border-radius: 9px; padding: 7px; }.weekday-row span { padding-left: 2px; padding-right: 2px; font-size: 7px; }
 }
+
+/* v12 — keep today's numeral and marker as one inseparable badge */
+.calendar-day.is-today:not(.has-pour)::after { display: none; }
+.calendar-day.is-today:not(.has-pour) .day-number {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: white;
+  box-shadow: 0 5px 12px rgba(16,21,31,.18);
+}
+
+@media (max-width: 700px) {
+  .calendar-day.is-today:not(.has-pour) .day-number { width: 25px; height: 25px; }
+}
