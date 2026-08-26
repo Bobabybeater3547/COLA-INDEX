@@ -23,8 +23,8 @@
           <button class="view-tab" data-view="yearbook" type="button">Yearbook</button>
         </nav>
         <div class="top-actions">
-          <button class="settings-button" id="open-settings" type="button" aria-label="Open settings"><span aria-hidden="true">⚙</span></button>
-          <button class="add-button" id="open-entry" type="button"><span aria-hidden="true">+</span> Log a cola</button>
+          <button class="settings-button" id="open-settings" type="button" aria-label="Open settings"><span class="settings-glyph" aria-hidden="true"><i></i><i></i></span><b>Settings</b></button>
+          <button class="add-button" id="open-entry" type="button"><span class="add-glyph" aria-hidden="true"><i></i></span><b>Log cola</b></button>
         </div>
       </header>
 
@@ -123,7 +123,7 @@
                     <button class="volume-bar" data-volume-mode="cooler" type="button"><span class="volume-bar-name"><i>04</i><b>Cooler</b><small>19 L</small></span><span class="volume-bar-track"><i></i></span><strong>0×</strong></button>
                     <button class="volume-bar" data-volume-mode="bath" type="button"><span class="volume-bar-name"><i>05</i><b>Bath</b><small>150 L</small></span><span class="volume-bar-track"><i></i></span><strong>0×</strong></button>
                   </div>
-                  <footer class="volume-bar-note"><div><strong id="volume-value">0×</strong><span id="volume-kicker">24-can crates</span></div><p id="volume-caption">Your first pour will begin the study.</p><span id="volume-detail" hidden></span></footer>
+                  <footer class="volume-bar-note"><div><strong id="volume-value">0×</strong><span id="volume-kicker">24-can crates</span></div><p id="volume-caption">Your first pour will begin the study.</p><span id="volume-detail" hidden></span><div class="volume-bar-legend" aria-label="Volume bar key"><span><i></i>Complete units</span><span><i></i>Current unit</span></div></footer>
                 </section>
               </div>
             </section>
@@ -192,8 +192,34 @@
                 </div>
               </article>
 
+              <article class="study-panel health-panel">
+                <header><span>06</span><div><p class="eyebrow">Health context</p><h3>Numbers, with limits</h3></div></header>
+                <div class="health-composition">
+                  <section class="movement-card">
+                    <span>ENERGY TRANSLATED</span>
+                    <strong id="run-distance">0 km</strong>
+                    <p>running equivalent</p>
+                    <small id="run-detail">Based on your reference weight and approximately 1 kcal/kg/km.</small>
+                  </section>
+                  <section class="aspartame-card">
+                    <div><span>CONSERVATIVE SCREEN</span><small>Highest logged day</small></div>
+                    <strong id="aspartame-share">0%</strong>
+                    <div class="health-meter" aria-hidden="true"><i id="aspartame-meter"></i><span></span></div>
+                    <p id="aspartame-detail">No zero-calorie pours in this edition.</p>
+                  </section>
+                  <section class="acid-card">
+                    <div class="acid-day-count"><strong id="acid-days">0</strong><span>cola-contact<br />days</span></div>
+                    <dl>
+                      <div><dt>Phosphate</dt><dd>Not dose-rated without product chemistry</dd></div>
+                      <div><dt>Carbonation</dt><dd>Frequency context, not body burden</dd></div>
+                    </dl>
+                  </section>
+                </div>
+                <p class="health-method">Reference context—not a diagnosis. Ingredient amounts vary by recipe; package labels remain authoritative.</p>
+              </article>
+
               <article class="study-panel signatures-panel">
-                <header><span>06</span><div><p class="eyebrow">Signatures</p><h3>The details that define you</h3></div></header>
+                <header><span>07</span><div><p class="eyebrow">Signatures</p><h3>The details that define you</h3></div></header>
                 <dl class="signature-list">
                   <div><dt>Go-to variety</dt><dd id="go-to-variety">—</dd></div>
                   <div><dt>Favorite format</dt><dd id="go-to-container">—</dd></div>
@@ -298,8 +324,12 @@
             </div>
           </section>
           <section class="settings-group">
-            <div class="settings-group-heading"><span>02</span><div><h3>About</h3><p>An offline-first Nordic cola diary.</p></div></div>
-            <div class="settings-facts"><span>Version 8</span><span>No account</span><span>No product tracking</span></div>
+            <div class="settings-group-heading"><span>02</span><div><h3>Health reference</h3><p>Personalize equivalent and intake-limit context.</p></div></div>
+            <label class="reference-weight"><span>Reference body weight</span><div><input id="reference-weight" type="number" inputmode="decimal" min="35" max="250" step="1" value="70" /><b>kg</b></div><small>Stored only on this device. This changes the running and aspartame reference calculations.</small></label>
+          </section>
+          <section class="settings-group">
+            <div class="settings-group-heading"><span>03</span><div><h3>About</h3><p>An offline-first Nordic cola diary.</p></div></div>
+            <div class="settings-facts"><span>Version 10</span><span>No account</span><span>No product tracking</span></div>
           </section>
           <section class="settings-danger">
             <div><b>Reset the archive</b><p>Remove every saved pour from this browser.</p></div>

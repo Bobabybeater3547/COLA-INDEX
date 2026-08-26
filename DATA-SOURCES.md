@@ -36,3 +36,12 @@ Pepsi Prebiotic Cola’s page has shown inconsistent calorie marketing copy and 
 - McDonald’s Japan Coca-Cola menu: https://www.mcdonalds.co.jp/products/3150/ — S/M/L labels without a dependable published millilitre value.
 - KFC Japan drink information: https://japan.kfc.co.jp/news_release/8161 — S/M/L labels without millilitres.
 - Burger King Japan Big Drink announcement: https://www.burgerking.co.jp/images/notice/2026/05/28/f30bcab8-4664-4815-a3fd-4e3423da1455.pdf — Big defined relative to M without publishing the M-size millilitres.
+
+## Health-context methodology
+
+- **Running equivalent:** the app uses approximately 1 kcal per kg of body weight per kilometre. This is a comparison, not an exercise prescription. The reference is the measured energy cost of level running reported in the *Journal of Applied Physiology*: https://doi.org/10.1152/jappl.1963.18.2.367
+- **Aspartame screen:** JECFA reaffirmed an acceptable daily intake of 0–40 mg/kg body weight in 2023. WHO notes that diet-soft-drink cans may contain about 200–300 mg, depending on the product. Because exact recipes vary, COLA / INDEX uses 300 mg per normalized 330 ml of every zero-calorie pour as a conservative screening scenario, compares only the highest logged day, and does not call the result a measured dose: https://www.who.int/news/item/14-07-2023-aspartame-hazard-and-risk-assessment-results-released
+- **Phosphates:** EFSA established a group ADI of 40 mg phosphorus/kg body weight/day for phosphates. The app does not calculate a percentage because cola logs and most labels do not provide enough product-specific phosphate chemistry to support one: https://www.efsa.europa.eu/en/efsajournal/pub/5674
+- **Acid exposure:** the American Dental Association identifies frequent consumption of low-pH soft drinks as a predisposing factor for dental erosion and recommends water during or after acidic drinks. The Yearbook therefore shows cola-contact days rather than presenting carbonic or phosphoric acid as a reliable annual systemic dose: https://www.ada.org/resources/ada-library/oral-health-topics/dental-erosion
+
+Health Context is informational. Product formulations, serving size, body weight, other dietary sources, medical conditions, and actual activity energy expenditure can materially change the interpretation.

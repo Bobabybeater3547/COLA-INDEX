@@ -214,17 +214,18 @@ function loadStore() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved && Array.isArray(saved.entries)) {
-      if (saved.demo) return { entries: demoEntries(), demo: true };
+      const referenceWeight = Math.min(250, Math.max(35, Number(saved.referenceWeight) || 70));
+      if (saved.demo) return { entries: demoEntries(), demo: true, referenceWeight };
       const entries = saved.entries.map((entry) => {
         const legacyFountain = ["mcdonalds-cup", "restaurant-glass"].includes(entry.container);
         const migratedContainer = entry.container === "edition" ? "can" : legacyFountain ? "fountain-cup" : entry.container;
         const fountainProfile = entry.fountainProfile || (entry.container === "mcdonalds-cup" ? "japan-manual" : entry.container === "restaurant-glass" ? "custom" : "");
         return { ...entry, container: migratedContainer, fountainProfile, imageUrl: "", dataSource: entry.dataSource || "Curated catalogue estimate" };
       });
-      return { entries, demo: false };
+      return { entries, demo: false, referenceWeight };
     }
   } catch (error) { console.warn("Could not read saved cola data", error); }
-  return { entries: demoEntries(), demo: true };
+  return { entries: demoEntries(), demo: true, referenceWeight: 70 };
 }
 
 const stored = loadStore();
@@ -233,11 +234,11 @@ const state = {
   statsYear: new Date().getFullYear(), season: "all", container: "can", sizeMl: 330,
   sizeLabel: "330 ml", fountainProfile: "burger-king-us", ice: "none", toastTimer: null,
   brand: "Coca-Cola", variety: "Original Taste · Japan", flowStep: 1,
-  volumeMode: "crate", activeMonth: null, activeBrand: "",
+  volumeMode: "crate", activeMonth: null, activeBrand: "", referenceWeight: stored.referenceWeight,
 };
 
 function saveStore() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, entries: state.entries, demo: state.demo }));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 3, entries: state.entries, demo: state.demo, referenceWeight: state.referenceWeight }));
 }
 
 function showToast(message) {
@@ -617,6 +618,10 @@ function formatStudyNumber(value) {
 function renderVolumeStudy(stats) {
   const reference = VOLUME_REFERENCES[state.volumeMode] || VOLUME_REFERENCES.crate;
   const ratio = stats.totalMl / reference.ml;
+  const posterRunDistance = stats.totalCalories / state.referenceWeight;
+  const posterZeroByDay = entries.filter((entry) => Number(entry.calories || 0) === 0).reduce((days, entry) => { days[entry.date] = (days[entry.date] || 0) + Number(entry.sizeMl || 0); return days; }, {});
+  const posterPeakZeroMl = Math.max(0, ...Object.values(posterZeroByDay));
+  const posterAspartameShare = posterPeakZeroMl / 330 * 300 / (state.referenceWeight * 40) * 100;
   const whole = Math.floor(ratio);
   const remainder = ratio - whole;
   const oneName = reference.name;
@@ -637,9 +642,10 @@ function renderVolumeStudy(stats) {
     const itemRatio = stats.totalMl / item.ml;
     const itemWhole = Math.floor(itemRatio);
     const itemRemainder = itemRatio - itemWhole;
-    const progress = !stats.totalMl ? 0 : itemRatio < 1 ? itemRatio * 100 : itemRemainder < .002 ? 100 : itemRemainder * 100;
-    button.style.setProperty("--bar-fill", `${Math.max(stats.totalMl ? 2 : 0, Math.min(100, progress))}%`);
+    const progress = !stats.totalMl ? 0 : itemRatio < 1 ? itemRatio * 100 : itemRemainder * 100;
+    button.style.setProperty("--bar-fill", `${Math.max(progress ? 2 : 0, Math.min(100, progress))}%`);
     button.lastElementChild.textContent = `${formatStudyNumber(itemRatio)}×`;
+    button.classList.toggle("has-coverage", itemWhole >= 1);
     button.classList.toggle("is-active", button.dataset.volumeMode === state.volumeMode);
   });
 }
@@ -733,13 +739,35 @@ function renderStats() {
   document.querySelector("#peak-hour").textContent = stats.peakHour === "—" ? "—" : new Date(2000, 0, 1, Number(stats.peakHour)).toLocaleTimeString("en", { hour: "numeric" });
   document.querySelector("#first-pour").textContent = stats.firstEntry ? dateFromKey(stats.firstEntry.date).toLocaleDateString("en", { month: "short", day: "numeric" }) : "—";
   document.querySelector("#day-record").textContent = busy === "—" ? "—" : `${stats.dateCounts[busy]} ${stats.dateCounts[busy] === 1 ? "pour" : "pours"}`;
-  const streakPattern = [30,48,65,41,78,56,92,69,44,83,61,100];
-  document.querySelector("#streak-bars").innerHTML = streakPattern.map((height, index) => `<i class="${index < Math.min(stats.longestStreak, streakPattern.length) ? "is-active" : ""}" style="--record-height:${height}%"></i>`).join("");
+  const streakSlots = 12;
+  document.querySelector("#streak-bars").innerHTML = Array.from({ length: streakSlots }, (_, index) => `<i class="${index < Math.min(stats.longestStreak, streakSlots) ? "is-active" : ""}"></i>`).join("");
   const peakMarker = document.querySelector("#peak-hour-marker");
   peakMarker.classList.toggle("is-empty", stats.peakHour === "—");
   peakMarker.style.left = `${stats.peakHour === "—" ? 0 : Number(stats.peakHour) / 24 * 100}%`;
   const busyCount = busy === "—" ? 0 : stats.dateCounts[busy];
-  document.querySelector("#day-record-bars").innerHTML = Array.from({ length: 8 }, (_, index) => `<i class="${index < Math.min(busyCount, 8) ? "is-active" : ""}" style="--day-height:${34 + (index * 19) % 62}%"></i>`).join("");
+  document.querySelector("#day-record-bars").innerHTML = Array.from({ length: 8 }, (_, index) => `<i class="${index < Math.min(busyCount, 8) ? "is-active" : ""}"></i>`).join("");
+
+  const referenceWeight = state.referenceWeight;
+  const runDistance = stats.totalCalories / referenceWeight;
+  document.querySelector("#run-distance").textContent = `${runDistance >= 100 ? formatNumber(Math.round(runDistance)) : runDistance.toFixed(1)} km`;
+  document.querySelector("#run-detail").textContent = `${referenceWeight} kg reference · approximately 1 kcal/kg/km. Individual energy use varies.`;
+
+  const zeroVolumeByDay = entries.filter((entry) => Number(entry.calories || 0) === 0).reduce((days, entry) => {
+    days[entry.date] = (days[entry.date] || 0) + Number(entry.sizeMl || 0);
+    return days;
+  }, {});
+  const peakZeroMl = Math.max(0, ...Object.values(zeroVolumeByDay));
+  const screeningAspartameMg = peakZeroMl / 330 * 300;
+  const aspartameAdiMg = referenceWeight * 40;
+  const aspartameShare = aspartameAdiMg ? screeningAspartameMg / aspartameAdiMg * 100 : 0;
+  document.querySelector("#aspartame-share").textContent = `${aspartameShare ? Math.max(1, Math.round(aspartameShare)) : 0}%`;
+  const aspartameMeter = document.querySelector("#aspartame-meter");
+  aspartameMeter.style.width = `${Math.min(100, aspartameShare)}%`;
+  aspartameMeter.classList.toggle("is-over", aspartameShare >= 100);
+  document.querySelector("#aspartame-detail").textContent = peakZeroMl
+    ? `Aspartame scenario: ${formatNumber(Math.round(screeningAspartameMg))} mg from logged zero/diet volume, assuming 300 mg per 330 ml. JECFA reference: ${formatNumber(aspartameAdiMg)} mg/day at ${referenceWeight} kg, before other foods.`
+    : "No zero-calorie pours in this edition.";
+  document.querySelector("#acid-days").textContent = formatNumber(Object.keys(stats.dateCounts).length);
 }
 
 function switchView(view) {
@@ -758,7 +786,7 @@ function downloadBlob(content, type, filename) {
 }
 
 function exportJson() {
-  downloadBlob(JSON.stringify({ app: "COLA / INDEX", version: 2, exportedAt: new Date().toISOString(), entries: state.entries }, null, 2), "application/json", `cola-index-backup-${dateKey(new Date())}.json`);
+  downloadBlob(JSON.stringify({ app: "COLA / INDEX", version: 3, exportedAt: new Date().toISOString(), referenceWeight: state.referenceWeight, entries: state.entries }, null, 2), "application/json", `cola-index-backup-${dateKey(new Date())}.json`);
   showToast("Backup exported.");
 }
 
@@ -783,7 +811,9 @@ async function importJson(event) {
       return { ...entry, id: entry.id || uid(), container, fountainProfile, imageUrl: "", dataSource: entry.dataSource || "Curated catalogue estimate" };
     });
     if (!window.confirm(`Import ${valid.length} pours? This replaces the archive currently on this device.`)) return;
-    state.entries = valid; state.demo = false; saveStore(); renderAll(); showToast(`${valid.length} pours imported.`);
+    state.entries = valid;
+    state.referenceWeight = Math.min(250, Math.max(35, Number(data.referenceWeight) || state.referenceWeight));
+    state.demo = false; saveStore(); renderAll(); showToast(`${valid.length} pours imported.`);
   } catch (error) { showToast("That backup could not be read."); }
   finally { event.target.value = ""; }
 }
@@ -831,16 +861,17 @@ function downloadPoster() {
   ctx.fillStyle = "rgba(255,255,255,.56)"; ctx.font = "800 13px Arial"; ctx.fillText("RECORDED VOLUME", boardX + 32, boardY + 42);
   ctx.fillStyle = "#d5ee75"; ctx.font = "900 78px Arial"; ctx.fillText((stats.totalMl / 1000).toFixed(1), boardX + 30, boardY + 120); ctx.fillStyle = "rgba(255,255,255,.52)"; ctx.font = "900 17px Arial"; ctx.fillText("L", boardX + 232, boardY + 79);
   const referenceRows = Object.entries(VOLUME_REFERENCES);
-  const referenceColors = ["#ee3a31","#bad9ea","#d5ee75","#f3cc48","#ee8e86"];
+  const referenceColors = ["#a82522","#527f94","#697443","#8a7020","#914944"];
+  const referenceCoverageColors = ["#f4a7a2","#cfe6f0","#e6f3ae","#f7e49b","#f5c6c2"];
   referenceRows.forEach(([key,item], index) => {
     const itemRatio = stats.totalMl / item.ml;
     const whole = Math.floor(itemRatio);
     const remainder = itemRatio - whole;
-    const progress = !stats.totalMl ? 0 : itemRatio < 1 ? itemRatio : remainder < .002 ? 1 : remainder;
+    const progress = !stats.totalMl ? 0 : itemRatio < 1 ? itemRatio : remainder;
     const y = boardY + 174 + index * 57;
     if (key === state.volumeMode) { ctx.fillStyle = "rgba(255,255,255,.065)"; ctx.fillRect(boardX + 14,y - 24,boardW - 28,48); ctx.fillStyle = "#d5ee75"; ctx.fillRect(boardX + 14,y - 13,4,26); }
     ctx.fillStyle = "rgba(255,255,255,.78)"; ctx.font = "800 12px Arial"; ctx.fillText(item.name.toUpperCase(), boardX + 30, y - 7);
-    ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(boardX + 30,y + 6,260,10); ctx.fillStyle = referenceColors[index]; ctx.fillRect(boardX + 30,y + 6,Math.max(stats.totalMl ? 5 : 0,260 * progress),10);
+    ctx.fillStyle = whole >= 1 ? referenceCoverageColors[index] : "rgba(255,255,255,.12)"; ctx.fillRect(boardX + 30,y + 6,260,10); ctx.fillStyle = referenceColors[index]; ctx.fillRect(boardX + 30,y + 6,Math.max(progress ? 5 : 0,260 * progress),10);
     ctx.fillStyle = "#ffffff"; ctx.font = "900 18px Arial"; ctx.textAlign = "right"; ctx.fillText(`${formatStudyNumber(itemRatio)}×`, boardX + boardW - 28, y + 12); ctx.textAlign = "left";
   });
   ctx.fillStyle = "rgba(255,255,255,.48)"; ctx.font = "700 11px Arial"; ctx.fillText(`${formatStudyNumber(ratio)} ${reference.short.toUpperCase()}`, boardX + 30, boardY + boardH - 25);
@@ -879,11 +910,13 @@ function downloadPoster() {
   ctx.fillStyle = "#d5ee75"; ctx.fillRect(1010, 1560, 390, 240);
   ctx.fillStyle = "#10151f"; ctx.font = "900 34px Arial"; ctx.fillText("SIGNATURES", 80, 1630);
   ctx.font = "700 17px Arial"; ctx.fillText(`GO-TO: ${topKey(stats.varietyCounts)}`, 80, 1685); ctx.fillText(`FORMAT: ${topKey(stats.containerCounts)}`, 80, 1725);
+  ctx.font = "700 12px Arial"; ctx.fillText(`RUN EQUIVALENT: ${posterRunDistance >= 100 ? formatNumber(Math.round(posterRunDistance)) : posterRunDistance.toFixed(1)} KM AT ${state.referenceWeight} KG · ASPARTAME SCREEN: ${posterAspartameShare ? Math.max(1,Math.round(posterAspartameShare)) : 0}% OF DAILY ADI ON PEAK ZERO/DIET DAY`, 80, 1764);
   ctx.textAlign = "right"; ctx.font = "900 28px Arial"; ctx.fillText("ANNUAL POUR STUDY", 1320, 1695); ctx.font = "700 14px Arial"; ctx.fillText("COLA / INDEX", 1320, 1725); ctx.textAlign = "left";
   canvas.toBlob((blob) => { if (!blob) return; const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = `cola-index-pour-study-${state.statsYear}-${state.season}.png`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast("Your Annual Pour Study is ready."); }, "image/png");
 }
 
 function renderAll() {
+  document.querySelector("#reference-weight").value = state.referenceWeight;
   renderDemoBanner(); renderCalendar(); renderDay(); renderStats();
 }
 
@@ -926,6 +959,11 @@ document.querySelectorAll(".season-tab").forEach((button) => button.addEventList
   renderStats();
 }));
 document.querySelector("#download-poster").addEventListener("click", downloadPoster);
+document.querySelector("#reference-weight").addEventListener("change", (event) => {
+  state.referenceWeight = Math.min(250, Math.max(35, Number(event.target.value) || 70));
+  event.target.value = state.referenceWeight;
+  saveStore(); renderStats();
+});
 document.querySelector("#export-json").addEventListener("click", exportJson);
 document.querySelector("#export-csv").addEventListener("click", exportCsv);
 document.querySelector("#import-json").addEventListener("change", importJson);
